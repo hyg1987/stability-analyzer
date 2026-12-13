@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>稳定性研究工作台（免费版）· 药物制剂小试研究</title>
+<style>
+
+/* ===== 免费版锁定样式 ===== */
+.free-badge{display:inline-block;background:#7c3aed;color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;margin-right:6px}
+.free-locked{position:relative}
+.free-locked>.free-mask{position:absolute;inset:0;z-index:5;background:rgba(241,245,249,.74);border:1px dashed #cbd5e1;border-radius:10px;pointer-events:none}
+.free-locked>.free-corner{position:absolute;top:8px;right:10px;z-index:7;background:#7c3aed;color:#fff;font-size:11px;padding:3px 9px;border-radius:12px;pointer-events:none}
+.free-locked>.free-msg{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;padding:16px;pointer-events:none}
+.free-locked>.free-msg b{color:#6d28d9;font-size:14px}
+.free-locked>.free-msg span{color:#475569;font-size:12px;line-height:1.7}
+.free-locked>.free-msg button{pointer-events:auto;margin-top:4px;background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer}
+body.free-edition .cfg-switch,body.free-edition details.dc{opacity:.55;pointer-events:none}
+body.free-edition .cfg-switch::after{content:" 🔒 专业版";color:#7c3aed;font-size:11px}
+#freeToast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:9999;display:none;background:#4c1d95;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:min(90vw,560px);text-align:center;line-height:1.7}
+
+  :root{
+    --bg:#f4f7f9; --card:#ffffff; --ink:#1f2d3d; --muted:#64748b;
+    --line:#dbe3ea; --brand:#0f766e; --brand2:#0e7490; --accent:#f59e0b;
+    --chip:#e6f4f1; --danger:#dc2626; --warn:#b45309; --ok:#059669;
+    --shadow:0 2px 10px rgba(15,118,110,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+  header{background:linear-gradient(120deg,var(--brand),var(--brand2));color:#fff;padding:18px 26px}
+  header h1{margin:0;font-size:20px;font-weight:700}
+  header p{margin:6px 0 0;opacity:.9;font-size:13px}
+  .wrap{display:grid;grid-template-columns:360px 1fr;gap:18px;padding:18px 26px;max-width:1560px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:16px}
+  .card h2{margin:0 0 12px;font-size:15px;color:var(--brand);border-bottom:2px solid var(--chip);padding-bottom:8px}
+  label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+  select,input[type=number],input[type=text]{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;font-size:13px;background:#fff;color:var(--ink)}
+  select:focus,input:focus{outline:2px solid var(--chip);border-color:var(--brand)}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  .edit-row{display:flex;gap:5px;align-items:center;margin-bottom:6px}
+  .edit-row input[type=text]{flex:1.5}
+  .edit-row input[type=number]{flex:1}
+  .edit-row select{flex:1.1;padding:6px}
+  .edit-row button{flex:0 0 26px;padding:0;border:none;border-radius:6px;background:#fee2e2;color:#b91c1c;font-size:16px;cursor:pointer;line-height:26px}
+  .metric-curve-row input,.metric-curve-row select{background:#f1eafe;border-color:#d9c9f5;color:#7c3aed;font-weight:600;opacity:1;-webkit-text-fill-color:#7c3aed}
+  .metric-curve-row input::placeholder{-webkit-text-fill-color:#a78bfa}
+  .metric-curve-row button{background:#ede9fe;color:#7c3aed}
+  .metric-note{font-size:10px;color:var(--muted);margin:-2px 0 6px 2px;line-height:1.5}
+  .metric-group{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:10px;background:#fcfdfe}
+  .metric-group.cur{border-color:var(--brand);box-shadow:0 0 0 1px var(--chip)}
+  .metric-group-hd{font-size:12px;font-weight:700;color:var(--brand);cursor:pointer;margin:-2px 0 7px;padding-bottom:5px;border-bottom:1px dashed var(--line)}
+  .metric-group-hd span{font-weight:400;color:var(--muted);font-size:11px;margin-left:5px}
+  .metric-group-hd .mg-cur{color:#fff;background:var(--brand);border-radius:5px;padding:1px 5px;font-size:10px;margin-left:5px}
+  .btn{border:none;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-primary{background:var(--brand);color:#fff;width:100%;margin-top:14px}
+  .btn-primary:hover{background:#0b5f59}
+  .btn-ghost{background:var(--chip);color:var(--brand)}
+  .btn-ghost:hover{opacity:.85}
+  .hint{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .hint b{color:var(--warn)}
+  .toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .meta span{background:var(--chip);color:var(--brand);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600}
+  .meta b{color:var(--warn)}
+  .tablebox{overflow:auto;max-height:56vh;border:1px solid var(--line);border-radius:9px}
+  .dt-block{border:1px solid var(--line);border-radius:9px;margin-bottom:12px;overflow:hidden;background:#fff}
+  .dt-block:last-child{margin-bottom:0}
+  .dt-block.cur{border-color:var(--brand);box-shadow:0 0 0 2px rgba(15,118,110,.08)}
+  .dt-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:7px 10px;background:linear-gradient(180deg,#f0f9f8,#eaf5f3);border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--brand);cursor:pointer;user-select:none}
+  .dt-head:hover{background:linear-gradient(180deg,#e6f4f1,#dff0ec)}
+  .dt-num{flex:0 0 20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--brand);color:#fff;font-size:10.5px}
+  .dt-type{font-size:10px;font-weight:600;color:var(--brand2);background:#fff;border:1px solid var(--line);border-radius:9px;padding:1px 6px}
+  .dt-cur{font-size:9.5px;font-weight:600;color:#fff;background:var(--brand2);border-radius:8px;padding:1px 6px}
+  .dt-cond{font-size:10px;font-weight:400;color:var(--muted)}
+  .dt-block table{border-radius:0}
+  table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+  th{background:#f1f5f9;position:sticky;top:0;z-index:2;font-weight:700}
+  td.rowlab{background:#f8fafc;font-weight:700;color:var(--brand2);text-align:left;position:sticky;left:0;z-index:1}
+  td input{width:82px;border:1px dashed var(--line);border-radius:5px;padding:4px 5px;text-align:center;font-size:12px;background:#fff}
+  td input:focus{border-style:solid;border-color:var(--brand)}
+  td.over input{border-color:var(--danger);background:#fef2f2;color:var(--danger);font-weight:700}
+  td.sig input{background:#fff7ed}
+  .legend-tag{font-size:10px;display:inline-block;margin-left:4px;padding:1px 5px;border-radius:8px}
+  .tag-cqa{background:var(--chip);color:var(--brand)}
+  .cross{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+  .cross-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .cross-head h3{margin:0;font-size:13px;color:var(--brand)}
+  .cross-head select{width:auto;min-width:130px;padding:6px 8px}
+  .cross-plans{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+  .cross-plans .cp{border:1px solid var(--line);border-radius:16px;padding:4px 11px;font-size:12px;cursor:pointer;background:#fff;color:var(--muted);user-select:none}
+  .cross-plans .cp.on{background:var(--chip);border-color:var(--brand);color:var(--brand);font-weight:600}
+  .cross-plans .cp input{display:none}
+  .cross-head th small{font-weight:400;color:var(--muted)}
+  .cross-group-title{font-size:13px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:7px;padding:6px 11px;margin:14px 0 8px}
+  .cross-group-title:first-child{margin-top:2px}
+  .cross-group-title small{font-weight:400;opacity:.85;margin-left:8px;font-size:11px}
+  .cross-metric-title{font-size:12.5px;font-weight:700;color:var(--brand);margin:12px 0 6px;padding-left:8px;border-left:3px solid var(--brand2)}
+  .cross-metric-title:first-child{margin-top:2px}
+  .cross-metric-title small{font-weight:400;color:var(--muted);margin-left:6px}
+  .empty{color:var(--muted);text-align:center;padding:44px 10px;font-size:13px}
+  .pv-card{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:10px}
+  .pv-card:last-child{margin-bottom:0}
+  .pv-card.cur{border-color:var(--brand)}
+  .pv-title{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--chip);color:var(--ink);font-size:12.5px;font-weight:600}
+  .pv-cur{margin-left:auto;background:var(--brand);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;font-weight:500}
+  .pv-table{white-space:normal;font-size:12.5px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .pv-table th,.pv-table td{border:none;border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  .pv-table tr:last-child th,.pv-table tr:last-child td{border-bottom:none}
+  .pv-table th{width:84px;color:var(--muted);font-weight:500;background:var(--chip)}
+  .chart-box{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px}
+  .chart-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .chart-head h3{margin:0;font-size:14px;color:var(--brand);font-weight:600}
+  .chart-head select{width:auto;min-width:120px;padding:6px 8px}
+  .canvas-wrap{position:relative;width:100%;overflow:auto}
+  .canvas-wrap canvas{display:block;width:100%;height:auto;background:#fff}
+  .chart-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11px;color:var(--muted)}
+  .chart-legend .item{display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+  .chart-legend .item input{margin:0}
+  .chart-legend .swatch{display:inline-block;width:14px;height:3px;border-radius:2px}
+  .metric-fig{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px}
+  .metric-fig:first-child{border-top:none;margin-top:0;padding-top:0}
+  .metric-fig-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .metric-fig-head h4{margin:0;font-size:13px;color:var(--brand);font-weight:600}
+  .metric-fig-head small{color:var(--muted);font-weight:400;font-size:11px}
+  .chart-tip{position:absolute;pointer-events:none;background:rgba(31,45,61,.94);color:#fff;font-size:11px;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:5;line-height:1.6}
+  .eval{margin-top:12px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fbfdfe;font-size:12px;line-height:1.7}
+  .eval h4{margin:0 0 6px;font-size:13px;color:var(--brand)}
+  .eval .lvl{padding:2px 8px;border-radius:8px;font-weight:700;font-size:11px;margin-right:6px}
+  .lvl.red{background:#fee2e2;color:var(--danger)}
+  .lvl.orange{background:#fff7ed;color:var(--warn)}
+  .lvl.green{background:#ecfdf5;color:var(--ok)}
+  .plan-list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+  .plan-group{font-size:11px;font-weight:700;color:var(--brand2);background:var(--chip);border-radius:5px;padding:3px 9px;margin-top:5px}
+  .plan-group:first-child{margin-top:0}
+  .plan-type{font-size:11px;color:var(--brand);font-weight:700;padding:3px 0 0 4px}
+  .lvl-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--brand2);background:var(--chip);border-radius:4px;padding:0 5px;margin-right:4px}
+  .plan-item{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;background:#fff;transition:.12s}
+  .plan-item:hover{border-color:var(--brand)}
+  .plan-item.active{border-color:var(--brand);background:var(--chip)}
+  /* 未勾选＝尚未纳入本次考察，但仍可点选（可多选），不要呈现为禁用态 */
+  .plan-item.unchecked{opacity:.85}
+  .plan-item.active.unchecked{opacity:1}
+  .plan-item .pchk{width:15px;height:15px;flex:0 0 15px;accent-color:var(--brand);cursor:pointer}
+  .plan-item .pn{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .plan-wrap{border:1px solid var(--line);border-radius:8px;background:#fff}
+  .plan-wrap.sel{border-color:var(--brand)}
+  .plan-wrap .plan-item{border:none;border-radius:8px 8px 0 0}
+  .plan-cfg{border-top:1px dashed var(--line);margin:0 6px;padding:6px 3px 5px;cursor:default}
+  .cfg-line{display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;font-size:10.5px;color:var(--muted)}
+  .cfg-key{flex:0 0 30px;color:var(--brand2);font-weight:600;line-height:17px}
+  .cfg-key.wide{flex:0 0 48px}
+  .cfg-opts{display:flex;flex-wrap:wrap;gap:3px 8px;flex:1}
+  .cfg-lbl{display:inline-flex;align-items:center;gap:2px;margin:0;font-size:10.5px;font-weight:400;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .cfg-lbl input{width:13px;height:13px;margin:0;accent-color:var(--brand)}
+  .cfg-add{display:inline-flex;gap:3px;align-items:center}
+  .cfg-add input[type=text]{width:56px;padding:1px 4px;font-size:10.5px}
+  .cfg-add button{border:1px solid var(--line);background:var(--chip);color:var(--brand);border-radius:5px;font-size:11px;cursor:pointer;padding:0 6px}
+  .dc{margin-top:5px;border-top:1px dashed var(--line);padding-top:4px;background:transparent;border-radius:0;padding-left:0;padding-right:0}
+  .dc summary{font-size:10.5px;color:var(--brand);cursor:pointer;font-weight:700;list-style:pointer}
+  /* 溶出曲线未启用：整块灰化不可交互 */
+  .cfg-disabled{opacity:.45;pointer-events:none}
+  .cfg-disabled>summary{cursor:not-allowed;color:var(--muted)!important}
+  .cfg-switch{color:var(--brand)!important;font-weight:600}
+  .cfg-switch input{accent-color:var(--brand)}
+  .dc[open] summary{margin-bottom:3px}
+  .dc-media .cfg-key{color:var(--brand2);font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mtx{margin-top:5px;border-top:1px dashed var(--line);padding-top:4px}
+  .mtx.dm{background:#fbfdff;border-radius:5px;padding:4px 5px}
+  .mtx.dm summary{color:var(--brand)}
+  .mtx summary{font-size:10.5px;color:var(--brand2);cursor:pointer;font-weight:600;list-style:pointer}
+  .mtx-row{display:flex;align-items:flex-start;gap:5px;margin-top:4px;font-size:10px}
+  .mtx-t{flex:0 0 34px;color:var(--brand2);font-weight:600;line-height:16px}
+  .mtx .cfg-lbl{font-size:10px}
+  .mtx .cfg-lbl input{width:12px;height:12px}
+  .td-na{color:var(--muted);background:#f8fafc;font-size:11px}
+  /* 多条件并列表：只读，数据取自回填表 */
+  td.cross-ro{text-align:center;font-variant-numeric:tabular-nums;cursor:default}
+  td.cross-ro.over{background:#fef2f2;color:var(--danger);font-weight:700}
+  td.cross-ro.sig{background:#fff7ed;color:#b45309;font-weight:700}
+  .cross-blank{color:var(--muted);opacity:.55}
+  /* 溶出曲线设置卡片：结构化美化展示 */
+  .dsc-name{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--brand);margin-bottom:8px;padding:0 0 7px;border-bottom:1px solid var(--chip)}
+  .dsc-name::before{content:"";width:4px;height:14px;border-radius:2px;background:linear-gradient(180deg,var(--brand),var(--brand2))}
+  .dsc-badge{margin-left:auto;font-size:10px;font-weight:600;color:var(--brand);background:var(--chip);border-radius:10px;padding:2px 8px}
+  .dsc-badge.off{color:var(--muted);background:#eef2f5}
+  .dsc-sec{font-size:11px;font-weight:700;color:var(--brand2);margin:9px 0 4px;display:flex;align-items:center;gap:5px}
+  .dsc-sec::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--brand2)}
+  .dsc-at{display:grid;grid-template-columns:52px 1fr;gap:3px 8px;font-size:11px;line-height:1.6}
+  .dsc-at .t{color:var(--ink);font-weight:600;background:#f1f5f9;border-radius:5px;padding:1px 6px;text-align:center;font-size:10.5px}
+  .dsc-at .m{color:var(--muted)}
+  .dsc-at .m .none{color:var(--danger)}
+  .dsc-mrow{display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.7;margin:3px 0}
+  .dsc-mname{flex:0 0 96px;color:var(--brand2);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dsc-pts{display:flex;flex-wrap:wrap;gap:3px}
+  .dsc-pt{background:var(--chip);color:var(--brand);border-radius:4px;padding:0 6px;font-size:10px;font-weight:600;white-space:nowrap}
+  .dsc-empty{color:var(--muted);font-size:11px;padding:6px 0}
+  .dsc-plan{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#fdfffe,#fbfdfe);margin-bottom:9px}
+  .dsc-plan:last-child{margin-bottom:0}
+  .dsc-plan.cur{border-color:var(--brand);box-shadow:0 0 0 2px rgba(15,118,110,.08)}
+  .dsc-cur{font-size:9.5px;font-weight:600;color:#fff;background:var(--brand);border-radius:8px;padding:1px 6px;margin-left:2px}
+  .custom-plan-form{border:1px dashed var(--brand);border-radius:9px;padding:10px 11px;margin-top:8px;background:#fbfdfe}
+  .custom-plan-form label{margin:5px 0 3px}
+  .custom-plan-form .row{margin:5px 0}
+  .custom-plan-form .btn{padding:7px 10px;font-size:12px;margin-top:8px}
+  .study-overview{margin-bottom:12px}
+  .study-overview h4{margin:0 0 6px;font-size:12.5px;color:var(--brand)}
+  .study-overview .empty{padding:14px 10px}
+  .plan-item .pd{font-size:11px;color:var(--muted);white-space:nowrap}
+  .plan-item .pdel{border:none;background:#fee2e2;color:#b91c1c;border-radius:6px;width:22px;height:22px;line-height:22px;text-align:center;cursor:pointer;font-size:14px;flex:0 0 22px}
+  .plan-item .pcp{border:none;background:#eef2ff;color:#4f46e5;border-radius:6px;width:22px;height:22px;line-height:22px;text-align:center;cursor:pointer;font-size:12px;flex:0 0 22px}
+  .concl{margin-top:12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:10px 12px;background:#fffdf8}
+  .concl h4{margin:0 0 6px;font-size:13px;color:var(--brand)}
+  .concl textarea{width:100%;min-height:88px;box-sizing:border-box;border:1px solid var(--line);border-radius:7px;padding:9px 11px;font-size:12.5px;line-height:1.7;font-family:inherit;resize:vertical;color:var(--ink)}
+  .concl .auto{font-size:11.5px;color:#475569;background:#f8fafc;border-radius:6px;padding:7px 10px;margin-bottom:9px;line-height:1.7}
+  details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-top:12px}
+  summary{cursor:pointer;color:var(--brand);font-weight:600}
+  footer{padding:12px 26px 30px;max-width:1560px;margin:0 auto;color:var(--muted);font-size:11px}
+  .report-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:100;display:none;flex-direction:column}
+  .report-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .report-bar b{color:var(--brand);font-size:14px}
+  .report-bar button{border:none;border-radius:7px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;background:var(--chip);color:var(--brand);margin-left:6px}
+  .report-bar button.primary{background:var(--brand);color:#fff}
+  .report-bar button.close{background:#fee2e2;color:#b91c1c}
+  .report-scroll{flex:1;overflow:auto;padding:18px;background:#fff}
+  .report-notice{display:none;background:#ecfdf5;border-bottom:1px solid #a7f3d0;color:#065f46;font-size:12px;line-height:1.75;padding:9px 18px}
+  .report-notice b{color:#047857}
+  @media(max-width:980px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>稳定性研究工作台 <span style="font-size:13px;vertical-align:middle;background:#7c3aed;color:#fff;padding:3px 10px;border-radius:12px;margin-left:8px">免费版</span></h1>
+  <p>药物制剂小试研究 · 按 ICH Q1 并行设计多套考察方案：影响因素（高温/高湿/光照）、加速、中间条件、长期等，各条件独立条件/时间点/数据；回填后绘制指标趋势与溶出曲线，自动提示超限与显著变化</p>
+</header>
+
+<div class="wrap">
+  <!-- 左栏：方案配置 -->
+  <div>
+    <div class="card">
+      <h2>① 考察方案库（勾选纳入考察）</h2>
+      <div class="hint" style="margin:0 0 8px">每个方案条目下方：「时间」勾选考察时间点（高温/高湿/光照 0/5/10/30 天、加速 0-6 月、长期 0-12 月，可自定义）；「指标」勾选关键 CQA 并可「＋」自填新指标，<b>溶出度</b>属按质量标准检测的单点指标，在此勾选；<b>溶出曲线</b>也在此行勾选——<b>只有勾选它，下方的溶出曲线配置区才可编辑，否则整块灰化不可选</b>；展开「按时点选检指标」可让不同时间点检不同指标（如 0 天全检、5 天只测含量、10 天测含量+有关物质，默认全检）。<b>溶出曲线</b>单独展开：<b>先勾选介质，再为每个介质各自勾选取样点</b>（不同介质可设不同取样点，如水 5/10/30min、pH6.8 缓冲液 5/10/20/45/60min，均可「＋」自定义）；展开内还有<b>「按时点选检介质」</b>矩阵——逐个考察时间点勾选该时点测哪些介质，可实现"0 天测 0.1/4.5/6.8、5 天不测、30 天只测 6.8"——矩阵<b>列出全部候选介质</b>，勾一个未纳入的介质会自动加入方案，还可在矩阵底部「＋自定义介质」自填新增（新增后默认各时点都测，再按需取消）。最上方勾选框＝纳入本次考察（<b>可同时勾选多套</b>，各套互不排斥），点条目名称＝切换当前编辑方案。勾好后点「生成考察方案」。</div>
+      <div class="plan-list" id="planList"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn btn-ghost" onclick="crossAll(true)">☑ 全选考察</button>
+        <button class="btn btn-ghost" onclick="crossAll(false)">☐ 取消勾选（撤销全部）</button>
+        <button class="btn btn-ghost" onclick="undoCross()" title="撤销最近一次勾选/取消操作">↩ 撤销上一步</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn btn-ghost" onclick="toggleCustomForm()" id="btnCustomForm">＋ 新增方案（自填条件）</button>
+        <button class="btn btn-ghost" onclick="copyPlan()">⧉ 复制当前</button>
+      </div>
+      <div class="custom-plan-form" id="customPlanForm" style="display:none">
+        <label>方案名称</label>
+        <input type="text" id="cpName" placeholder="如：影响因素·高温50℃">
+        <label>考察类型</label>
+        <select id="cpType">
+          <option value="inf_heat">高温试验</option>
+          <option value="inf_humid">高湿试验</option>
+          <option value="inf_light">光照试验</option>
+          <option value="influence">影响因素·其他</option>
+          <option value="accelerated">加速试验</option>
+          <option value="intermediate">中间条件试验</option>
+          <option value="longterm">长期试验</option>
+          <option value="custom" selected>自定义</option>
+        </select>
+        <div class="row">
+          <div><label>温度（℃）</label><input type="text" id="cpTemp" placeholder="如 50"></div>
+          <div><label>湿度（%RH）</label><input type="text" id="cpRh" placeholder="如 75"></div>
+        </div>
+        <label>条件描述</label>
+        <input type="text" id="cpCond" placeholder="如 50℃/60%RH（自定条件）">
+        <label>考察时间点（逗号分隔）</label>
+        <input type="text" id="cpTimes" value="0,1,3,6">
+        <button class="btn btn-primary" onclick="createCustomPlan()">创建方案并勾选</button>
+        <button class="btn btn-ghost" onclick="toggleCustomForm(false)" style="margin-top:8px">收起</button>
+      </div>
+      <button class="btn btn-primary" style="margin-top:10px;background:var(--brand2)" onclick="generateStudyPlans()">⚙ 生成考察方案</button>
+      <div class="hint">一个研究常含<strong>影响因素（高温、高湿、光照）、加速、中间条件、长期</strong>等多套方案，点选条目切换当前编辑方案；各方案独立条件／数据，报告汇总全部方案。需加同因素新水平（如高温再加 40℃）可「⧉ 复制当前」后改条件，或点「＋ 新增方案（自填条件）」自建。</div>
+    </div>
+
+    <div class="card">
+      <h2>② 生成的考察方案</h2>
+      <div class="hint" id="emptyFormTip" style="border-left:3px solid var(--brand2);background:#f0f9fa;margin:0 0 10px">尚未生成考察方案。请先在「① 考察方案库」勾选考察条件，再点「⚙ 生成考察方案」——勾选中的方案会显示在这里。</div>
+      <div id="planView" style="display:none"></div>
+      <div class="hint" id="planViewHint" style="display:none">此处按方案库顺序只读展示<b>全部已生成的考察方案</b>，标「当前」的是正在编辑的方案；「考察指标」中的溶出度为标准单点指标，「溶出曲线」逐介质列出各自取样点（不同介质可不同）。如需修改条件，请在左侧「① 考察方案库」调整或「自填条件新增方案」，再重新生成。<b>批号与考察指标</b>在右侧「③ 考察批次、考察指标」设置。</div>
+    </div>
+
+    <div class="card">
+      <h2>溶出曲线设置</h2>
+      <div class="hint" style="margin-top:0"><span class="free-badge">🔒 专业版功能</span> 此处显示<b>当前方案</b>的溶出曲线配置（与上方「② 生成的考察方案」中该方案的「溶出曲线」行一致），随方案切换而更新。介质与取样点须先在「① 考察方案库」该方案条目下展开「溶出曲线」勾选，且先在「指标」行勾选紫色「溶出曲线」开关启用。</div>
+      <div id="dissSetupView" class="dsc-box" style="margin:6px 0 8px;font-size:11px;line-height:1.7"></div>
+      <div class="hint">缓控释制剂需多时间点；普通固体制剂按质量标准取样点设置。介质、转速、方法须按品种与药典确认，工具只按所填数据分列呈现并绘图。</div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="renderDissTable();renderDissSetupView()">刷新溶出数据表</button>
+    </div>
+  </div>
+
+  <!-- 右栏：数据与图表 -->
+  <div>
+    <div class="card">
+      <h2>③ 考察批次、考察指标</h2>
+      <div class="hint" style="margin:0 0 8px">考察指标<b>一次列出全部已生成方案</b>，每套方案各自一组、分别编辑，一眼看全不同条件考察的不同指标（如高温仅有关物质、加速含含量+有关物质）。批号仍按当前方案显示（全局共享）。至少 3 批（ICH Q1 建议）。</div>
+      <label>批号（至少 3 批，ICH Q1 建议）</label>
+      <div id="batches"></div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:4px" onclick="addBatch()">＋ 添加批次</button>
+
+      <label style="margin-top:10px">考察指标（名称 / 单位 / 下限 / 上限 / 类型）</label>
+      <div class="dsc-badge" id="metricsPlanBadge" style="margin:0 0 6px;display:inline-block"></div>
+      <div id="metrics"></div>
+      <div class="hint">限度须依据药典／ICH Q3A·Q3B／临床安全性数据与工艺能力确定，<b>不要编造</b>；留空表示不设限。类型决定评价规则。指标与①方案库双向同步，可在任一侧增删；点方案标题切换当前编辑方案。</div>
+
+      <button class="btn btn-primary" style="margin-top:8px" onclick="generate()">生成数据回填表</button>
+    </div>
+
+    <div class="card">
+      <h2>④ 指标数据回填</h2>
+      <div class="toolbar">
+        <button class="btn btn-ghost" onclick="generate()">刷新表格</button>
+        <button class="btn btn-ghost" onclick="exportCSV()">导出 CSV</button>
+      </div>
+      <div class="eval" id="genTip" style="display:none;border-left:3px solid var(--brand2);background:#f0f9fa"></div>
+      <div class="meta" id="meta"></div>
+      <div class="tablebox" id="dataArea">
+        <div class="empty">在左侧设计考察方案，点「生成数据回填表」。<br>表格按「批次 × 时间点」列出各指标，回填实测值即可绘图。</div>
+      </div>
+      <div class="eval" id="evalBox" style="display:none"></div>
+      <div class="concl" id="conclBox" style="display:none">
+        <h4>汇总结论 / 综合判断（由研发人员填写，工具不代拟结论）</h4>
+        <div class="auto" id="conclAuto"></div>
+        <textarea id="conclusionText" placeholder="请填写综合判断，例如：三批样品在加速条件 40℃/75%RH 下考察 6 个月，含量、有关物质均在规格范围内……"></textarea>
+        <div class="hint">上方为工具自动汇总的客观发现，仅供填写参考；此处填写的内容将原样写入报告「汇总结论」章节。工具不替你下稳定性结论。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⑤ 多条件并列表（跨条件核对 · 只读）</h2>
+      <div class="hint" style="margin:0 0 8px">本表<b>只读</b>，数据自动取自「④ 指标数据回填」表，不在本表录入。上方条件<b>只列出已在④生成回填表的考察方案</b>，未生成的不显示；勾选后<b>影响因素单独一组、正式稳定性（加速／中间条件／长期）另一组</b>，每组内每个考察指标各成一张表、全部同时显示（无需下拉选择）；天／次与月的时间点也各自成组，不混排。行＝批次 × 时间点，列＝所选条件；某条件缺少该批次／时间点／指标时显示「—」。回填表数据变动后点「刷新表格」同步。</div>
+      <div class="cross" id="crossBox" style="margin-top:6px;border-top:none;padding-top:0">
+        <div class="cross-head">
+          <h3>纳入核对的条件</h3>
+          <button class="btn btn-ghost" onclick="crossViewAll(true)">全选条件</button>
+          <button class="btn btn-ghost" onclick="crossViewAll(false)">清空</button>
+          <button class="btn btn-ghost" onclick="renderCrossTable()">刷新表格</button>
+        </div>
+        <div class="cross-plans" id="crossPlans"></div>
+        <div class="tablebox" id="crossArea" style="max-height:46vh"><div class="empty">勾选上方条件后自动生成并列表。</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⑥ 溶出曲线数据</h2>
+      <div class="hint" style="margin:0 0 8px">按左栏「溶出曲线设置」中<b>已生成的每一套方案一一对应</b>生成回填表：表头带方案名；每个介质按自己的取样点单独成列；「按时点选检介质」中未选检的时点×介质显示「—」不可填。未启用溶出曲线的方案仅显示提示、不生成表。</div>
+      <div class="tablebox" id="dissArea">
+        <div class="empty">尚未生成考察方案。请先在左栏勾选并「⚙ 生成考察方案」。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⑦ 变化曲线</h2>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <h3>指标趋势图（按指标逐一列出）</h3>
+          <button class="btn btn-ghost" onclick="drawMetricChart()">重绘</button>
+          <span class="hint" style="margin:0">每个考察指标各出一张图；横轴考察时间 / 纵轴指标值，每条线 = 一个批次，虚线为规格限</span>
+        </div>
+        <div id="metricChartsArea"></div>
+        <!-- 报告导出复用的单图画布/下拉，不在页面显示 -->
+        <select id="metricSelect" style="display:none"></select>
+        <div id="metricHidden" style="display:none"><canvas id="metricCanvas"></canvas><div class="chart-tip" id="metricTip"></div><div class="chart-legend" id="metricLegend"></div></div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-head">
+          <h3>溶出曲线图（三种视图全部列出）</h3>
+          <button class="btn btn-ghost" onclick="drawDissChart()">重绘</button>
+          <span class="hint" style="margin:0">按时间点对比批次 / 按批次对比考察时间 / 按介质对比，逐一成图；各自可导出 PNG</span>
+        </div>
+        <div id="dissChartsArea"></div>
+        <!-- 报告导出复用的视图/下拉/画布，不在页面显示 -->
+        <select id="dissView" style="display:none"><option value="byTime">按考察时间点 → 对比批次</option><option value="byBatch">按批次 → 对比考察时间点</option><option value="byMedia">按介质 → 对比溶出曲线</option></select>
+        <select id="dissPick" style="display:none"></select>
+        <select id="dissMediaPick" style="display:none"></select>
+        <div id="dissHidden" style="display:none"><canvas id="dissCanvas"></canvas><div class="chart-tip" id="dissTip"></div><div class="chart-legend" id="dissLegend"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⑧ 生成稳定性报告</h2>
+      <div class="hint" style="margin:0 0 10px">汇总全部已生成方案的考察条件、指标数据、图表与汇总结论，生成自包含 HTML 报告；报告在弹窗中预览，可打印或下载。</div>
+      <button class="btn btn-ghost" style="background:var(--accent);color:#fff" onclick="openReport()">生成稳定性报告</button>
+    </div>
+
+    <details>
+      <summary>使用说明与边界（务必阅读）</summary>
+      <p class="hint" style="font-size:12px">
+        1. <b>循证优先、不编造</b>：所有温湿度、时间点、限度、批号均由使用者依据品种与 ICH Q1／药典确定；工具预设值仅为常见示例，须核实后使用。<br>
+        2. ICH Q1 草案示例：影响因素为开发性试验，高温（如 60℃）、高湿（如 25℃/90%RH）、光照（如 4500lx）各为独立方案；加速 40℃/75%RH、中间条件 30℃/65%RH（长期选 25℃/60%RH 且加速出现显著变化时启用）、长期 25℃/60%RH 或 30℃/65%RH。条件与时长须按品种、目标市场气候带与生效版本确认。<br>
+        3. 批次：正式稳定性研究建议至少三批；小试阶段数据仅作趋势积累，不等同注册稳定性结论。<br>
+        4. <b>显著变化</b>（ICH Q1 草案，化学药一般定义）：含量较初始值变化 5%；降解产物超可接受标准；溶出度不符合质量标准；pH 超标准；半渗透性容器水分损失达初始值 5%。工具据此提示，判定以法规生效版本为准。<br>
+        5. 超限标红仅作可视化提醒，不替代统计评价；有效期外推、回归分析与决策树外推须在统计软件中按 ICH Q1 完成。<br>
+        6. 本工具为「药物制剂小试研究」技能配套，纯本地运行、数据不上传，输出仅供研发参考。
+      </p>
+    </details>
+  </div>
+</div>
+
+<!-- 报告弹窗 -->
+<div id="reportModal" class="report-modal">
+  <div class="report-bar">
+    <b id="reportTitle">小试稳定性研究报告（预览）</b>
+    <div>
+      <button class="primary" onclick="printReport()">打印 / 另存 PDF</button>
+      <button onclick="downloadReportHTML()">下载 HTML 报告</button>
+      <button class="close" onclick="closeReport()">关闭</button>
+    </div>
+  </div>
+  <div class="report-notice" id="reportNotice"></div>
+  <div class="report-scroll" id="reportBody"></div>
+</div>
+
+<footer>药物制剂小试研究 · 稳定性研究工作台（免费版）v1.3 · 多考察方案并行（影响因素:高温/高湿/光照 + 加速/中间条件/长期）· 纯本地计算，无需联网，数据不上传</footer>
+
+<script>
+"use strict";
+
+/* ===== 免费版锁定逻辑（由生成器注入） ===== */
+const FREE_EDITION = true;
+const FREE_UPGRADE = "该功能属于专业版，免费版不可用。请升级到「稳定性研究工作台（专业版）」后使用。";
+function freeToast(msg){
+  var t=document.getElementById("freeToast");
+  if(!t){ t=document.createElement("div"); t.id="freeToast"; (document.body||document.documentElement).appendChild(t); }
+  t.innerHTML=msg; t.style.display="block";
+  if(freeToast._t)clearTimeout(freeToast._t);
+  freeToast._t=setTimeout(function(){ try{t.style.display="none";}catch(e){} },4200);
+}
+function freeBlock(feature){
+  freeToast("🔒 <b>"+(feature||"该功能")+"</b> — "+FREE_UPGRADE);
+  return false;
+}
+// —— 溶出曲线：配置区拦截（保留显示，不写入数据）——
+toggleDissOn = function(){ freeBlock("溶出曲线配置"); };
+toggleDissCurveMedia = function(){ freeBlock("溶出介质配置"); };
+toggleDissCurveTime = function(){ freeBlock("溶出取样点配置"); };
+dissMatrixToggle = function(){ freeBlock("时点×介质选检"); };
+dissAtToggle = function(){ freeBlock("时点×介质选检"); };
+addCustomDissMedia = function(){ freeBlock("自定义溶出介质"); };
+addCustomDissCurveTime = function(){ freeBlock("自定义取样点"); };
+addCustomAtMedia = function(){ freeBlock("自定义介质"); };
+toggleDissTime = function(){ freeBlock("溶出取样点配置"); };
+toggleDissMedia = function(){ freeBlock("溶出介质配置"); };
+addCustomDissTime = function(){ freeBlock("自定义取样点"); };
+// —— 溶出曲线：数据/绘图/展示 ——
+renderDissSetupView = function(){
+  var box=document.getElementById("dissSetupView");
+  if(box) box.innerHTML='<div style="color:#7c3aed;font-size:12px;line-height:1.8">🔒 <b>溶出曲线配置（专业版功能）</b><br>免费版保留展示但不可编辑。请升级专业版以配置多介质、各介质独立取样点与「时点×介质」选检矩阵。</div>';
+};
+renderDissTable = function(){
+  var box=document.getElementById("dissArea");
+  if(box) box.innerHTML='<div class="empty" style="color:#7c3aed">🔒 溶出曲线数据回填表为专业版功能，免费版不可录入。请升级专业版。</div>';
+};
+onDissInput = function(){ freeBlock("溶出数据回填"); };
+drawDissChart = function(){
+  var box=document.getElementById("dissChartsArea");
+  if(box) box.innerHTML='<div class="empty" style="color:#7c3aed">🔒 溶出曲线图（三种视图）为专业版功能，免费版不绘制。请升级专业版。</div>';
+};
+dissHasData = function(){ return false; };
+// —— 多条件并列表 ——
+renderCrossTable = function(){
+  var box=document.getElementById("crossArea");
+  if(box) box.innerHTML='<div class="empty" style="color:#7c3aed">🔒 多条件并列表为专业版功能，免费版不可用。请升级专业版。</div>';
+};
+crossViewAll = function(){ freeBlock("多条件并列表"); };
+toggleCrossViewPlan = function(){ freeBlock("多条件并列表"); };
+onCrossInput = function(){ freeBlock("多条件并列表"); };
+// —— 报告 ——
+openReport = function(){ freeBlock("稳定性报告生成"); };
+buildReportHTML = function(){ return '<div style="color:#7c3aed;padding:24px">🔒 '+FREE_UPGRADE+'</div>'; };
+buildFullReportHTML = function(){ return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>升级提示</title></head><body>'+buildReportHTML()+'</body></html>'; };
+downloadReportHTML = function(){ freeBlock("报告下载"); };
+
+// —— 给锁定卡片加遮罩与升级按钮（保留原内容显示，仅灰化叠加）——
+function applyFreeLocks(){
+  document.body.classList && document.body.classList.add("free-edition");
+  var targets=[
+    {tag:"h2", text:"溶出曲线设置", name:"溶出曲线配置"},
+    {tag:"h2", text:"⑤ 多条件并列表", name:"多条件并列表"},
+    {tag:"h2", text:"⑥ 溶出曲线数据", name:"溶出曲线数据"},
+    {tag:"h3", text:"溶出曲线图（三种视图全部列出）", name:"溶出曲线图"},
+    {tag:"h2", text:"⑧ 生成稳定性报告", name:"稳定性报告"}
+  ];
+  targets.forEach(function(t){
+    var list=document.querySelectorAll(t.tag);
+    for(var i=0;i<list.length;i++){
+      var el=list[i];
+      if((el.textContent||"").indexOf(t.text)<0) continue;
+      var card=el.parentElement||el.parentNode;
+      if(!card || card.classList && card.classList.contains("free-locked")) continue;
+      if(card.classList) card.classList.add("free-locked");
+      var mask=document.createElement("div"); mask.className="free-mask"; card.appendChild(mask);
+      var corner=document.createElement("div"); corner.className="free-corner"; corner.textContent="🔒 专业版"; card.appendChild(corner);
+      var msg=document.createElement("div"); msg.className="free-msg";
+      msg.innerHTML='<b>🔒 '+t.name+' · 专业版功能</b><span>免费版保留展示但不可编辑<br>升级到专业版即可解锁完整功能</span>';
+      var btn=document.createElement("button"); btn.textContent="了解专业版";
+      btn.onclick=function(){ freeToast(FREE_UPGRADE); };
+      msg.appendChild(btn); card.appendChild(msg);
+    }
+  });
+}
+
+
+/* ---------- 状态 ---------- */
+const $ = id => document.getElementById(id);
+const COLORS = ["#0f766e","#e11d48","#2563eb","#d97706","#7c3aed","#0891b2","#65a30d","#db2777","#4f46e5","#ca8a04","#059669","#b45309"];
+const TYPE_LABEL = {
+  influence:"影响因素·其他", inf_heat:"高温试验", inf_humid:"高湿试验", inf_light:"光照试验",
+  accelerated:"加速试验", intermediate:"中间条件试验", longterm:"长期试验", custom:"自定义"
+};
+const INFLUENCE_TYPES = new Set(["influence","inf_heat","inf_humid","inf_light"]);
+// 考察大类：影响因素 / 加速 / 中间 / 长期 / 自定义（报告总览按此分组）
+function typeGroup(t){ return INFLUENCE_TYPES.has(t)?"影响因素试验":(TYPE_LABEL[t]||"其他"); }
+
+// 方案库：每个方案是一套独立的考察条件 + 数据
+// plan = {id,name,type,temp,rh,cond,times,batches,metrics,data,dissCurve,dissMedia,dissTimes,diss,conclusion}
+// dissCurve = { 溶出介质: [该介质自己的取样点(min)...] }  ← 溶出曲线：多介质、且不同介质取样点可不同
+// 溶出度：按质量标准单点检测，作为普通指标(metrics)回填、绘趋势图；溶出曲线才需要多介质/多取样点。
+// diss[批次索引][考察时间索引][介质索引][取样点索引] = 累积溶出度%
+let PLANS = [];
+let CUR = 0;                 // 当前方案索引
+let ST = null;               // = PLANS[CUR]，保留原代码对 ST 的引用
+let FORM_EMPTY = true;       // ②是否尚未生成方案（初始空，点生成考察方案后载入）
+let GEN_IDS = new Set();     // 已生成并展示在②的方案 id 集合（按方案库顺序展示全部）
+let _pid = 1;
+let METRIC_HIDDEN = new Set();
+let DISS_HIDDEN = new Set();
+let DATA_GENERATED = false;  // ④是否由用户显式点「生成数据回填表」生成过（初始/切方案均不自动生成）
+let DC_OPEN = new Set();     // 记住各方案「溶出曲线」折叠区的展开状态，避免勾选后重绘被收起
+
+function newPlan(name,type,temp,rh,cond,times,batches,metrics,dissCurve){
+  // dissCurve = {介质:[该介质取样点]}；兼容旧调用（第二个参数为数组时按旧结构迁移）
+  let curve;
+  if(dissCurve && !Array.isArray(dissCurve)){
+    curve=JSON.parse(JSON.stringify(dissCurve));
+  }else{
+    // 旧调用 newPlan(...,dissTimes,dissMedia)：第9参数=取样点数组，第10参数=介质数组
+    const media=Array.isArray(arguments[9])&&arguments[9].length?arguments[9].slice():["水"];
+    const times=Array.isArray(dissCurve)?dissCurve.slice():[];
+    curve={}; media.forEach(m=>{curve[m]=times.slice();});
+  }
+  // 溶出曲线默认不启用：介质/取样点留空，由使用者自行勾选
+  const media=Object.keys(curve);
+  // 取样点并集（保序）供下游数据表/绘图暂用（本轮不改 ④/⑤/⑥）
+  const union=[]; media.forEach(m=>(curve[m]||[]).forEach(t=>{if(union.indexOf(t)<0)union.push(t);}));
+  return {
+    id:_pid++, name:name, type:type||"custom", temp:temp||"", rh:rh||"", cond:cond||"",
+    times:times||[], batches:batches||[], metrics:metrics||[],
+    data:{}, dissCurve:curve, dissMedia:media, dissTimes:union, diss:{}, dissAt:null,
+    dissOn:false,   // 指标行「溶出曲线」开关：勾选后才可编辑下方配置区
+    conclusion:""
+  };
+}
+/* ---------- 溶出曲线按时点选检介质：p.dissAt={考察时间点:[介质名...]}；null=所有时间点测所有介质 ---------- */
+// 某考察时间点是否检测某介质（缺省全测）
+function dissAtOn(p,time,media){
+  if(!p.dissAt||!Object.keys(p.dissAt).length)return true;
+  if(!(time in p.dissAt))return false;               // 显式矩阵里没列出该时间点 = 不测
+  return (p.dissAt[time]||[]).indexOf(media)>=0;
+}
+// 把 dissAt 物化为显式矩阵（按当前时间点+全部介质，缺省全勾）
+function ensureDissAt(p){
+  if(!p.dissCurve)p.dissCurve={};
+  const media=Object.keys(p.dissCurve);
+  if(!p.dissAt||!Object.keys(p.dissAt).length){
+    const m={}; p.times.forEach(t=>{m[t]=media.slice();}); p.dissAt=m;
+  }else{
+    // 同步新增/删除的时间点与介质
+    const m={};
+    p.times.forEach(t=>{ m[t]=(p.dissAt[t]||media.slice()).filter(x=>media.indexOf(x)>=0); });
+    p.dissAt=m;
+  }
+  return p.dissAt;
+}
+function dissAtToggle(id,time,media,on){
+  const p=findPlanById(id); if(!p)return;
+  ensureDissAt(p);
+  const arr=p.dissAt[time]||(p.dissAt[time]=[]);
+  const i=arr.indexOf(media);
+  if(on&&i<0)arr.push(media);
+  if(!on&&i>=0)arr.splice(i,1);
+  afterPlanCfgChange(p);
+}
+// 矩阵里展示的介质：全部候选介质 + 方案里已有的自定义介质（去重，候选优先）
+function dissMatrixMedia(p){
+  const base=DISS_MEDIA_OPTIONS.slice();
+  Object.keys((p&&p.dissCurve)||{}).forEach(m=>{if(base.indexOf(m)<0)base.push(m);});
+  return base;
+}
+// 矩阵勾选：勾一个尚未纳入方案的介质时，自动把它加入 dissCurve（给默认取样点），保证下游有取样点可用
+function dissMatrixToggle(id,time,media,on){
+  const p=findPlanById(id); if(!p)return;
+  curveOf(p); refreshDissDerived(p);
+  if(on&&!(media in p.dissCurve)){
+    p.dissCurve[media]=DISS_TIME_OPTIONS.slice(0,6);
+    refreshDissDerived(p);
+  }
+  dissAtToggle(id,time,media,on);
+}
+// 矩阵内新增自定义介质：加入 dissCurve 并默认纳入所有时间点
+function addCustomAtMedia(id){
+  const p=findPlanById(id); if(!p)return;
+  const el=document.getElementById("cdam_"+id), name=((el&&el.value)||"").trim();
+  if(!name){alert("请填写自定义溶出介质名称");return;}
+  curveOf(p); refreshDissDerived(p);
+  if(name in p.dissCurve){alert("该溶出介质已存在");return;}
+  p.dissCurve[name]=DISS_TIME_OPTIONS.slice(0,6);
+  if(el)el.value="";
+  refreshDissDerived(p);
+  ensureDissAt(p);
+  p.times.forEach(t=>{const a=p.dissAt[t]||(p.dissAt[t]=[]);if(a.indexOf(name)<0)a.push(name);});
+  afterPlanCfgChange(p);
+}
+// 摘要：每个考察时间点测哪些介质（未测的标"不检测"）
+function dissAtBrief(p){
+  if(!p.dissAt||!Object.keys(p.dissAt).length){
+    const m=Object.keys(p.dissCurve||{});
+    return (p.times||[]).map(t=>`<div style="margin:1px 0"><b style="color:var(--brand2)">${esc(t)}</b>：<span style="color:var(--muted)">${m.length?m.map(esc).join("、"):"—"}</span></div>`).join("");
+  }
+  return (p.times||[]).map(t=>{
+    const ms=p.dissAt[t]||[];
+    return `<div style="margin:1px 0"><b style="color:var(--brand2)">${esc(t)}</b>：<span style="color:${ms.length?"var(--muted)":"var(--danger)"}">${ms.length?ms.map(esc).join("、"):"不检测溶出曲线"}</span></div>`;
+  }).join("");
+}
+// 由 dissCurve 重算派生字段（介质列表 / 取样点并集），保持下游兼容
+function refreshDissDerived(p){
+  p.dissCurve=p.dissCurve||{};
+  p.dissMedia=Object.keys(p.dissCurve);
+  const union=[]; p.dissMedia.forEach(m=>(p.dissCurve[m]||[]).forEach(t=>{if(union.indexOf(t)<0)union.push(t);}));
+  p.dissTimes=union;
+  if(p.dissAt&&Object.keys(p.dissAt).length)ensureDissAt(p);  // 介质增删后同步时点×介质矩阵
+}
+// 从方案取 dissCurve 深拷贝；兼容尚无 dissCurve 的旧方案（用 media+union 反推，每介质同点）
+function curveOf(p){
+  if(p.dissCurve && !Array.isArray(p.dissCurve)) return JSON.parse(JSON.stringify(p.dissCurve));
+  const c={}; const media=(p.dissMedia&&p.dissMedia.length)?p.dissMedia.slice():[];
+  media.forEach(m=>{c[m]=(p.dissTimes||[]).slice();});
+  return c;
+}
+
+/* ---------- 预设方案 ---------- */
+// 影响因素的各条件在 ICH Q1 中属"开发性试验"，条件/时长依品种与方法定；
+// 下列为常见示例预设，须核实，不视为强制标准。
+const PRESETS = {
+  inf_heat:   {temp:"60", rh:"",   cond:"60℃ 干热（亦可 40℃/50℃，通常 10 天，可延至 30 天）", times:"0天,5天,10天,30天"},
+  inf_humid:  {temp:"25", rh:"90", cond:"25℃/90%RH（亦可 40℃/75%RH，通常 10 天，可延至 30 天）", times:"0天,5天,10天,30天"},
+  inf_light:  {temp:"", rh:"",     cond:"光照 4500lx±500lx 或 1.2×10⁶ lux·hr（冷白荧光灯＋近紫外）", times:"0天,5天,10天,30天"},
+  influence:  {temp:"", rh:"",     cond:"", times:"0天,5天,10天"},
+  accelerated:{temp:"40", rh:"75", cond:"40℃/75%RH（标准加速条件）", times:"0,1,2,3,6"},
+  intermediate:{temp:"30", rh:"65",cond:"30℃/65%RH", times:"0,3,6,12"},
+  longterm:   {temp:"25", rh:"60", cond:"25℃/60%RH（或 30℃/65%RH，按气候带）", times:"0,3,6,9,12"},
+  custom:     {temp:"", rh:"",     cond:"", times:"0,1,3,6"}
+};
+
+// ①方案库逐方案勾选：考察时间点候选（按考察类型给不同选项，均可自行增删）
+const TIME_OPTIONS={
+  inf_heat:["0天","5天","10天","30天"], inf_humid:["0天","5天","10天","30天"],
+  inf_light:["0天","5天","10天","30天"], influence:["0天","5天","10天","30天"],
+  accelerated:["0","1","2","3","6"], intermediate:["0","3","6","9","12"],
+  longterm:["0","3","6","9","12"], custom:["0","1","3","6"]
+};
+function timeOptionsFor(t){return (TIME_OPTIONS[t]||TIME_OPTIONS.custom).slice();}
+// 关键 CQA 候选：稳定性考察常用指标。限度不得编造，勾选后单位为建议默认值、上下限留空，须在③按药典/工艺能力填写。
+const CQA_CATALOG={
+  "含量":{unit:"%",type:"含量"}, "有关物质":{unit:"%",type:"有关物质"},
+  "水分":{unit:"%",type:"水分"}, "外观":{unit:"",type:"其他"},
+  "溶出度":{unit:"%",type:"溶出度"}, "pH":{unit:"",type:"pH"},
+  "微生物限度":{unit:"cfu/g",type:"其他"}, "粒度":{unit:"μm",type:"其他"},
+  "崩解时限":{unit:"min",type:"其他"}, "脆碎度":{unit:"%",type:"其他"}
+};
+// 指标类型下拉：与方案库 CQA 候选体系派生一致，并新增「溶出曲线」
+const METRIC_TYPES=(()=>{
+  const arr=[];
+  Object.keys(CQA_CATALOG).forEach(k=>{const t=CQA_CATALOG[k].type;if(t&&t!=="其他"&&arr.indexOf(t)<0)arr.push(t);});
+  if(arr.indexOf("溶出曲线")<0)arr.push("溶出曲线");
+  arr.push("其他");
+  return arr;
+})();
+const CQA_CORE=["含量","有关物质","水分","外观","溶出度"];
+const CQA_BY_TYPE={
+  inf_heat:[...CQA_CORE], inf_humid:[...CQA_CORE,"微生物限度"], inf_light:[...CQA_CORE],
+  influence:[...CQA_CORE], accelerated:[...CQA_CORE,"微生物限度"],
+  intermediate:[...CQA_CORE,"微生物限度"], longterm:[...CQA_CORE,"微生物限度"],
+  custom:[...CQA_CORE]
+};
+function cqaOptionsFor(t){return (CQA_BY_TYPE[t]||CQA_BY_TYPE.custom).slice();}
+
+// ①方案库逐方案勾选：溶出介质候选与溶出取样点候选（ICH Q1/药典常见示例，均可自行增删）
+// 溶出介质为溶出度试验条件，工具仅按介质分列呈现数据并绘图，不替用户判定方法学合理性。
+const DISS_MEDIA_OPTIONS=["水","0.1mol/L盐酸","pH4.5醋酸盐缓冲液","pH6.8磷酸盐缓冲液","pH7.4磷酸盐缓冲液","0.1mol/L氢氧化钠"];
+const DISS_TIME_OPTIONS=["5","10","15","20","30","45","60","90","120"];
+
+/* ---------- 多方案管理 ---------- */
+// 方案条件（含溶出介质/取样点）均在 ST 对象与①方案库中维护，②只读展示。
+// 这里只同步仍可编辑的汇总结论。
+function syncCurPlan(){
+  if(!ST)return;
+  ST.conclusion=$("conclusionText").value;
+}
+
+// 溶出曲线摘要：每个介质单独一行，显示各自的取样点（不同介质可不同）
+function dissCurveBrief(p){
+  if(!p.dissCurve||!Object.keys(p.dissCurve).length)return "—";
+  return Object.keys(p.dissCurve).map(m=>{
+    const ts=p.dissCurve[m]||[];
+    return `<div style="margin:1px 0"><b style="color:var(--brand2)">${esc(m)}</b>：<span style="color:var(--muted)">${ts.length?ts.map(t=>esc(t)+"min").join("、"):"（未勾选取样点）"}</span></div>`;
+  }).join("");
+}
+// ② 只读展示：把「已生成的全部方案」按方案库顺序列为卡片（不可编辑）
+function renderPlanView(){
+  const box=$("planView"), tip=$("emptyFormTip"), hint=$("planViewHint");
+  if(!box)return;
+  const shown=PLANS.filter(p=>GEN_IDS.has(p.id));
+  if(FORM_EMPTY || !ST || !shown.length){
+    box.style.display="none";
+    if(tip)tip.style.display="block";
+    if(hint)hint.style.display="none";
+    return;
+  }
+  if(tip)tip.style.display="none";
+  if(hint)hint.style.display="block";
+  box.innerHTML=shown.map((p,idx)=>{
+    const rows=[
+      ["考察类型", esc(TYPE_LABEL[p.type]||p.type||"—")],
+      ["考察条件", esc(formatCond(p)||"—")],
+      ["考察时间点", esc((p.times||[]).join(" / ")||"—")],
+      ["批次数", activeBatches(p).length+" 批"],
+      ["考察指标", (p.metrics||[]).map(m=>esc(m.name||"指标")+(m.name==="溶出度"?'<span class="tag-cqa">标准单点</span>':"")).join("、")||"—"],
+      ["时点检测", esc(matrixBrief(p))],
+      ["溶出曲线", p.dissOn
+        ? `<div>时点×介质：${dissAtBrief(p)}</div><div style="margin-top:2px">取样点：${dissCurveBrief(p)}</div>`
+        : '<span style="color:var(--muted)">未启用</span>']
+    ];
+    const cur=p.id===ST.id;
+    return `<div class="pv-card${cur?" cur":""}">
+      <div class="pv-title">${idx+1}. ${esc(p.name||"未命名方案")}${cur?'<span class="pv-cur">当前</span>':""}</div>
+      <table class="pv-table"><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  }).join("");
+  box.style.display="block";
+}
+
+// 「溶出曲线设置」卡片：显示【全部已生成方案】的溶出曲线配置（与②同源 GEN_IDS，结构化美化）
+function dissSetupPlanHTML(p,idx,isCur){
+  const head=`<div class="dsc-name">${idx+1}. ${esc(p.name||"未命名方案")}${isCur?'<span class="dsc-cur">当前</span>':""}<span class="dsc-badge${p.dissOn?"":" off"}">${p.dissOn?"溶出曲线已启用":"溶出曲线未启用"}</span></div>`;
+  if(!p.dissOn) return head+'<div class="dsc-empty">未启用。请先在「① 考察方案库」该方案条目下的「指标」行勾选紫色「溶出曲线」开关。</div>';
+  // 介质配色（与图表系列色一致）
+  const palette=[["#0f766e","#e6f4f1"],["#0e7490","#e0f2fe"],["#7c3aed","#f1eafe"],["#b45309","#fff4e5"],["#be123c","#ffe9ee"],["#15803d","#e9f7ee"]];
+  const media=Object.keys(p.dissCurve||{});
+  const colorOf=m=>{let h=0;for(let i=0;i<m.length;i++)h=(h*31+m.charCodeAt(i))>>>0;return palette[h%palette.length];};
+  // 时点×介质网格
+  const atRows=(p.times||[]).map(t=>{
+    const ms=(p.dissAt&&Object.keys(p.dissAt).length)?(p.dissAt[t]||[]):media.slice();
+    const txt=ms.length?ms.map(x=>esc(x)).join("、"):'<span class="none">不检测溶出曲线</span>';
+    return `<div class="t">${esc(t)}</div><div class="m">${txt}</div>`;
+  }).join("");
+  // 各介质取样点（彩色 chip）
+  const ptRows=media.map(m=>{
+    const ts=(p.dissCurve[m]||[]);
+    const chips=ts.length?ts.map(t=>`<span class="dsc-pt">${esc(t)} min</span>`).join(""):'<span style="color:var(--muted)">（未勾选取样点）</span>';
+    const c=colorOf(m);
+    return `<div class="dsc-mrow"><span class="dsc-mname" style="color:${c[0]}" title="${esc(m)}">${esc(m)}</span><span class="dsc-pts">${chips}</span></div>`;
+  }).join("");
+  return head
+    +`<div class="dsc-sec">考察时间点 × 检测介质</div><div class="dsc-at">${atRows||'<div class="dsc-empty">（无考察时间点）</div>'}</div>`
+    +`<div class="dsc-sec">各介质取样点</div>${ptRows||'<div class="dsc-empty">（未勾选介质）</div>'}`;
+}
+function renderDissSetupView(){
+  const box=$("dissSetupView"); if(!box)return;
+  const shown=PLANS.filter(p=>GEN_IDS.has(p.id));
+  if(FORM_EMPTY || !shown.length){
+    box.innerHTML='<div class="dsc-empty">尚未生成考察方案。请先在左栏「① 考察方案库」勾选方案，点「⚙ 生成考察方案」后，这里会逐套显示各方案的溶出曲线配置。</div>';
+    return;
+  }
+  box.innerHTML=shown.map((p,idx)=>`<div class="dsc-plan${ST&&p.id===ST.id?" cur":""}">${dissSetupPlanHTML(p,idx,!!(ST&&p.id===ST.id))}</div>`).join("");
+}
+
+// 单个方案的「考察时间点 / 关键 CQA」勾选区（点选不触发切换方案）
+function planCfgHTML(p){
+  const id=p.id;
+  const opts=timeOptionsFor(p.type), setT=new Set(p.times||[]);
+  const extras=[...setT].filter(t=>!opts.includes(t));   // 保留已填的自定义时间点
+  const tHtml=[...opts,...extras].map(t=>`<label class="cfg-lbl"><input type="checkbox" value="${esc(t)}" ${setT.has(t)?"checked":""} onchange="togglePlanCfgTime('${id}',this.value,this.checked)">${esc(t)}</label>`).join("");
+  const addT=`<span class="cfg-add"><input type="text" id="ct_${id}" placeholder="自定义" title="如 15天 / 9月"><button onclick="addPlanCfgTime('${id}')" title="添加自定义时间点">＋</button></span>`;
+  const mOpts=cqaOptionsFor(p.type), mSet=new Set((p.metrics||[]).map(m=>m.name));
+  const mExtra=[...mSet].filter(n=>!mOpts.includes(n));
+  const mHtml=[...mOpts,...mExtra].map(n=>`<label class="cfg-lbl"><input type="checkbox" value="${esc(n)}" ${mSet.has(n)?"checked":""} onchange="togglePlanCfgMetric('${id}',this.value,this.checked)">${esc(n)}</label>`).join("");
+  // 「溶出曲线」是指标行的开关项：勾选后才启用下方溶出曲线配置区（不写入 p.metrics，避免污染④数据表）
+  const dissSwitch=`<label class="cfg-lbl cfg-switch" title="勾选后启用下方溶出曲线配置（多介质/取样点）"><input type="checkbox" ${p.dissOn?"checked":""} onchange="toggleDissOn('${id}',this.checked)">溶出曲线</label>`;
+  const addM=`<span class="cfg-add"><input type="text" id="cm_${id}" placeholder="自定义指标"><button onclick="event.stopPropagation();addPlanCustomMetric('${id}')" title="新增自定义指标列">＋</button></span>`;
+  // 溶出曲线（独立考察项）：介质多选；每个介质各自勾选取样点（不同介质取样点可不同）
+  curveOf(p); refreshDissDerived(p);            // 确保 dissCurve 存在并与派生字段一致
+  const dmOpts=DISS_MEDIA_OPTIONS, media=Object.keys(p.dissCurve);
+  const dmExtra=media.filter(n=>!dmOpts.includes(n));
+  const dmHtml=[...dmOpts,...dmExtra].map(n=>`<label class="cfg-lbl"><input type="checkbox" value="${esc(n)}" ${media.includes(n)?"checked":""} onchange="toggleDissCurveMedia('${id}',this.value,this.checked)">${esc(n)}</label>`).join("");
+  const addDm=`<span class="cfg-add"><input type="text" id="cdm_${id}" placeholder="自定义介质"><button onclick="event.stopPropagation();addCustomDissMedia('${id}')" title="新增自定义溶出介质">＋</button></span>`;
+  // 每个介质一行：各自的取样点勾选（常见候选 + 该介质自定义新增）
+  const dtOpts=DISS_TIME_OPTIONS;
+  let perMedia="";
+  media.forEach(m=>{
+    const cur=p.dissCurve[m]||[];
+    const extra=cur.filter(t=>!dtOpts.includes(t));
+    const boxes=[...dtOpts,...extra].map(t=>`<label class="cfg-lbl"><input type="checkbox" value="${esc(t)}" ${cur.includes(t)?"checked":""} onchange="toggleDissCurveTime('${id}',this.getAttribute('data-m'),this.value,this.checked)" data-m="${esc(m)}">${esc(t)}</label>`).join("");
+    const add=`<span class="cfg-add"><input type="text" id="cdt_${id}_${esc(m)}" placeholder="自定义min"><button onclick="event.stopPropagation();addCustomDissCurveTime('${id}','${esc(m)}')" title="为该介质新增取样点(min)">＋</button></span>`;
+    perMedia+=`<div class="cfg-line dc-media"><span class="cfg-key wide" title="${esc(m)}">└ ${esc(m)}</span><span class="cfg-opts">${boxes}${add}</span></div>`;
+  });
+  // 溶出曲线按时点选检介质矩阵：每个考察时间点一行、逐介质勾选（缺省全测）
+  let atMtx=`<details class="mtx dm" ${DC_OPEN.has("dmat:"+id)?"open":""} ontoggle="onDcToggle('dmat:${id}',this.open)" onclick="event.stopPropagation()"><summary>按时点选检介质（默认全测，可按时点不同）</summary>`;
+  const allMedia=dissMatrixMedia(p);
+  p.times.forEach(t=>{
+    const boxes=allMedia.map(mm=>{
+      const on=dissAtOn(p,t,mm)&&(mm in p.dissCurve);   // 未纳入方案的介质显示未勾，勾上时自动纳入
+      return `<label class="cfg-lbl"><input type="checkbox" ${on?"checked":""} onchange="dissMatrixToggle('${id}','${esc(t)}','${esc(mm)}',this.checked)">${esc(mm)}</label>`;
+    }).join("");
+    atMtx+=`<div class="mtx-row"><span class="mtx-t">${esc(t)}</span><span class="cfg-opts">${boxes}</span></div>`;
+  });
+  const addAt=`<div class="cfg-line" style="margin-top:4px"><span class="cfg-key wide">＋自定义介质</span><span class="cfg-opts"><span class="cfg-add"><input type="text" id="cdam_${id}" placeholder="自定义介质"><button onclick="event.stopPropagation();addCustomAtMedia('${id}')" title="新增自定义溶出介质并加入本矩阵">＋</button></span></span></div>`;
+  atMtx+=addAt+`</details>`;
+  // 按时点检测矩阵：每个时间点一行，逐指标勾选（缺省全检）
+  let mtx=`<details class="mtx" ${DC_OPEN.has("dmet:"+id)?"open":""} ontoggle="onDcToggle('dmet:${id}',this.open)" onclick="event.stopPropagation()"><summary>按时点选检指标（默认全检，可按时点不同）</summary>`;
+  p.times.forEach((t,ti)=>{
+    const boxes=p.metrics.map((m,mi)=>`<label class="cfg-lbl"><input type="checkbox" ${isTested(p,ti,mi)?"checked":""} onchange="setTested('${id}',${ti},${mi},this.checked)">${esc(m.name||"指标"+(mi+1))}</label>`).join("");
+    mtx+=`<div class="mtx-row"><span class="mtx-t">${esc(t)}</span><span class="cfg-opts">${boxes||'<span style="opacity:.6">（无指标，请先在上方勾选指标）</span>'}</span></div>`;
+  });
+  mtx+=`</details>`;
+  const dissOn=!!p.dissOn;
+  const dcHint=dissOn?"":"（未启用：请先在上方「指标」行勾选「溶出曲线」）";
+  return `<div class="plan-cfg" onclick="event.stopPropagation()">
+    <div class="cfg-line"><span class="cfg-key">时间</span><span class="cfg-opts">${tHtml}${addT}</span></div>
+    <div class="cfg-line"><span class="cfg-key">指标</span><span class="cfg-opts">${mHtml}${dissSwitch}${addM}</span></div>
+    <details class="dc${dissOn?"":" cfg-disabled"}" ${dissOn&&DC_OPEN.has("dc:"+id)?"open":""} ${dissOn?`ontoggle="onDcToggle('dc:${id}',this.open)"`:""} onclick="event.stopPropagation()"><summary>溶出曲线（多介质 · 各介质独立取样点）${dcHint}</summary>
+      <div class="cfg-line"><span class="cfg-key wide">介质</span><span class="cfg-opts">${dmHtml}${addDm}</span></div>
+      ${perMedia||'<div class="hint" style="margin:2px 0 4px">请先在上方勾选至少一种溶出介质</div>'}
+      ${atMtx}
+    </details>
+    ${mtx}
+  </div>`;
+}
+function findPlanById(id){ return PLANS.find(p=>String(p.id)===String(id)); }
+// 记录「溶出曲线」区展开/收起状态（不重绘，避免 toggle 事件递归；勾选后的重绘会读取此状态）
+function onDcToggle(id,open){
+  const k=String(id);
+  if(open)DC_OPEN.add(k); else DC_OPEN.delete(k);
+}
+/* ---------- 按时点检测矩阵：p.skip={时间点索引:[不检的指标索引]}，缺省=全检 ---------- */
+function isTested(p,ti,mi){
+  if(!p.skip||!p.skip[ti])return true;
+  return p.skip[ti].indexOf(mi)<0;
+}
+function setTested(id,ti,mi,on){
+  const p=findPlanById(id); if(!p)return;
+  if(!p.skip)p.skip={};
+  if(!p.skip[ti])p.skip[ti]=[];
+  const arr=p.skip[ti],i=arr.indexOf(mi);
+  if(!on&&i<0)arr.push(mi);
+  if(on&&i>=0)arr.splice(i,1);
+  if(!arr.length)delete p.skip[ti];
+  // 刷新本方案下游：数据表/图/评价/并列表；②展示检测摘要
+  renderPlanView(); renderCrossTable();
+  if(ST&&String(ST.id)===String(id)){ renderDataTable(); drawMetricChart(); renderEval(); paintLimits(); }
+}
+function countTestedSlots(p){
+  let n=0;
+  activeBatches(p).forEach(()=>p.times.forEach((_,ti)=>p.metrics.forEach((_,mi)=>{if(isTested(p,ti,mi))n++;})));
+  return n;
+}
+function matrixBrief(p){
+  // 生成"0天：全检；5天：仅含量；10天：含量+有关物质"的摘要
+  const testedCounts=p.times.map((_,ti)=>p.metrics.reduce((n,_,mi)=>n+(isTested(p,ti,mi)?1:0),0));
+  if(testedCounts.every(n=>n===p.metrics.length))return "全部时间点：全检";
+  return p.times.map((t,ti)=>{
+    const names=p.metrics.filter((_,mi)=>isTested(p,ti,mi)).map(m=>m.name||"指标");
+    return `${t}：${names.length===p.metrics.length?"全检":(names.join("、")||"不检")}`;
+  }).join("；");
+}
+function afterPlanCfgChange(p){
+  renderPlanList(); renderPlanView(); renderMetrics();   // ③列出全部方案，任一方案的指标/溶出开关变化都要刷新
+  if(ST && ST.id===p.id){ renderEval(); renderDissSetupView(); }
+  // ⑥按全部已生成方案逐套展示，任一方案的溶出配置变化都要同步刷新
+  renderDissTable(); renderCrossTable();
+}
+function togglePlanCfgTime(id,label,on){
+  const p=findPlanById(id); if(!p)return;
+  const oldTimes=p.times.slice();
+  const s=new Set(p.times||[]);
+  if(on)s.add(label);else s.delete(label);
+  if(!s.size){ alert("每个方案至少保留一个考察时间点"); renderPlanList(); return; }
+  const order=timeOptionsFor(p.type);
+  const newTimes=[...order.filter(t=>s.has(t)),...[...s].filter(t=>!order.includes(t))];
+  // 时间点重排后按"标签"迁移检测矩阵 p.skip，避免索引错位
+  if(p.skip){
+    const byLabel={};
+    oldTimes.forEach((t,i)=>{ if(p.skip[i])byLabel[t]=p.skip[i].slice(); });
+    const migrated={};
+    newTimes.forEach((t,i)=>{ if(byLabel[t])migrated[i]=byLabel[t]; });
+    p.skip=migrated;
+  }
+  // 溶出时点×介质矩阵按标签迁移；新增时间点默认测全部介质
+  if(p.dissAt&&Object.keys(p.dissAt).length){
+    const allMedia=Object.keys(p.dissCurve||{}), m={};
+    newTimes.forEach(t=>{ m[t]=(t in p.dissAt)?p.dissAt[t].slice():allMedia.slice(); });
+    p.dissAt=m;
+  }
+  p.times=newTimes;
+  afterPlanCfgChange(p);
+}
+// 指标行「溶出曲线」开关：只控制配置区是否可编辑，不写入 p.metrics
+function toggleDissOn(id,on){
+  const p=findPlanById(id); if(!p)return;
+  p.dissOn=!!on;
+  if(!p.dissOn)DC_OPEN.delete("dc:"+id);   // 关闭时收起，避免下次勾选后突兀展开
+  afterPlanCfgChange(p);
+}
+function addPlanCfgTime(id){
+  const el=document.getElementById("ct_"+id); if(!el)return;
+  const v=(el.value||"").trim(); if(!v)return;
+  const p=findPlanById(id); if(!p)return;
+  if(!p.times.includes(v))p.times.push(v);
+  afterPlanCfgChange(p);
+}
+function togglePlanCfgMetric(id,name,on){
+  const p=findPlanById(id); if(!p)return;
+  if(on){
+    if(!(p.metrics||[]).some(m=>m.name===name)){
+      const d=CQA_CATALOG[name]||{unit:"",type:"其他"};
+      p.metrics.push({name:name,unit:d.unit,lo:"",hi:"",type:d.type});
+    }
+  }else p.metrics=(p.metrics||[]).filter(m=>m.name!==name);
+  // 指标增删后清理 p.skip 中越界的指标索引
+  if(p.skip)Object.keys(p.skip).forEach(t=>{p.skip[t]=p.skip[t].filter(mi=>mi<p.metrics.length);});
+  afterPlanCfgChange(p);
+}
+// 自定义新增指标列（指标候选之外），限度留空不编造
+function addPlanCustomMetric(id){
+  const p=findPlanById(id); if(!p)return;
+  const el=document.getElementById("cm_"+id); const name=((el&&el.value)||"").trim();
+  if(!name){alert("请填写自定义指标名称");return;}
+  if(p.metrics.some(m=>m.name===name)){alert("该指标已存在");return;}
+  p.metrics.push({name:name,unit:"",lo:"",hi:"",type:"其他"});
+  afterPlanCfgChange(p);
+}
+/* ---------- 溶出曲线：多介质 + 每介质独立取样点（逐方案勾选、可新增） ---------- */
+// 介质勾选：新增介质给一组默认取样点（DISS_TIME_OPTIONS 前 6 个，可再逐介质修改）；删除介质连同其取样点一起移除
+function toggleDissCurveMedia(id,name,on){
+  const p=findPlanById(id); if(!p)return;
+  curveOf(p); refreshDissDerived(p);
+  if(on){
+    if(!(name in p.dissCurve)) p.dissCurve[name]=DISS_TIME_OPTIONS.slice(0,6);
+  }else{
+    if(Object.keys(p.dissCurve).length<=1){alert("每个方案至少保留一种溶出介质");renderPlanList();return;}
+    delete p.dissCurve[name];
+  }
+  refreshDissDerived(p);
+  afterPlanCfgChange(p);
+}
+function addCustomDissMedia(id){
+  const p=findPlanById(id); if(!p)return;
+  const el=document.getElementById("cdm_"+id), name=((el&&el.value)||"").trim();
+  if(!name){alert("请填写溶出介质名称");return;}
+  curveOf(p); refreshDissDerived(p);
+  if(name in p.dissCurve){alert("该溶出介质已存在");return;}
+  p.dissCurve[name]=DISS_TIME_OPTIONS.slice(0,6);
+  if(el)el.value="";
+  refreshDissDerived(p);
+  afterPlanCfgChange(p);
+}
+// 某介质的取样点勾选：只改该介质自己的时间点，不影响其它介质
+function toggleDissCurveTime(id,media,label,on){
+  const p=findPlanById(id); if(!p||!(media in p.dissCurve))return;
+  let s=p.dissCurve[media]||[];
+  const set=new Set(s);
+  if(on)set.add(label);else set.delete(label);
+  if(!set.size){alert("该介质至少保留一个溶出取样点");renderPlanList();return;}
+  const order=DISS_TIME_OPTIONS;
+  p.dissCurve[media]=[...order.filter(t=>set.has(t)),...[...set].filter(t=>!order.includes(t))];
+  refreshDissDerived(p);
+  afterPlanCfgChange(p);
+}
+function addCustomDissCurveTime(id,media){
+  const p=findPlanById(id); if(!p||!(media in p.dissCurve))return;
+  const el=document.getElementById("cdt_"+id+"_"+media), v=((el&&el.value)||"").trim();
+  if(!v){alert("请填写溶出取样时间点（min）");return;}
+  if((p.dissCurve[media]||[]).indexOf(v)>=0){alert("该介质已有此取样点");return;}
+  p.dissCurve[media].push(v);
+  if(el)el.value="";
+  refreshDissDerived(p);
+  afterPlanCfgChange(p);
+}
+// 兼容旧入口（若他处仍调用）
+function toggleDissMedia(id,name,on){ toggleDissCurveMedia(id,name,on); }
+function toggleDissTime(id,label,on){
+  const p=findPlanById(id); if(!p)return;
+  Object.keys(p.dissCurve||{}).forEach(m=>toggleDissCurveTime(id,m,label,on));
+}
+function addCustomDissTime(id){ addCustomDissCurveTime(id,(p=>(p&&Object.keys(p.dissCurve||{})[0])||"水")(findPlanById(id))); }
+
+function renderPlanList(){
+  if(CROSS_SEL===null)initCrossSel();
+  const ids=new Set(PLANS.map(p=>p.id));
+  [...CROSS_SEL].forEach(id=>{ if(!ids.has(id))CROSS_SEL.delete(id); });
+  let h="",lastG=null,lastT=null;
+  PLANS.forEach((p,i)=>{
+    const g=typeGroup(p.type);
+    if(g!==lastG){ h+=`<div class="plan-group">${esc(g)}</div>`; lastG=g; lastT=null; }
+    // 同一因素（type）的多个水平聚合：首次出现显示因素小标题，水平用缩进标识
+    const multi=PLANS.filter(q=>q.type===p.type).length>1;
+    if(multi && p.type!==lastT){ h+=`<div class="plan-type">└ ${esc(TYPE_LABEL[p.type]||"")} · 多水平</div>`; lastT=p.type; }
+    const cond=formatCond(p);
+    const lvl=multi?`<span class="lvl-tag">水平</span>`:"";
+    const on=CROSS_SEL.has(p.id);
+    h+=`<div class="plan-wrap ${i===CUR?"sel":""}">
+      <div class="plan-item ${i===CUR?"active":""} ${on?"":"unchecked"}" onclick="applyPlan(${i})" title="点条目切换为当前编辑方案；下方勾选本方案的时间点与指标">
+        <input type="checkbox" class="pchk" ${on?"checked":""} onclick="event.stopPropagation()" onchange="toggleCrossPlan(${p.id},this.checked)" title="纳入本次考察">
+        <span class="pn">${i+1}. ${lvl}${esc(p.name||"未命名方案")}</span>
+        <span class="pd">${cond?esc(cond):esc(TYPE_LABEL[p.type]||"")}</span>
+        <button class="pcp" onclick="event.stopPropagation();copyPlan(${i})" title="复制此方案">⧉</button>
+        <button class="pdel" onclick="event.stopPropagation();delPlan(${i})" title="删除此方案">×</button>
+      </div>
+      ${planCfgHTML(p)}
+    </div>`;
+  });
+  $("planList").innerHTML=h;
+}
+// 方案条件文字：优先用自定义描述，否则拼温度/湿度
+function formatCond(p){
+  if(p.cond)return p.cond;
+  return [p.temp?p.temp+"℃":"",p.rh?p.rh+"%RH":""].filter(Boolean).join(" / ")||"";
+}
+
+// 切换/加载第 i 个方案到编辑区
+function applyPlan(i,skipSync){
+  if(i<0||i>=PLANS.length)return;
+  if(!skipSync)syncCurPlan();          // 保存当前编辑区到旧方案（FORM_EMPTY 时空表单跳过）
+  CUR=i; ST=PLANS[i];
+  FORM_EMPTY=false;                    // 已载入方案，②展示区不再是空白待载入态
+  // 方案条件（含溶出介质/取样点）存于 ST 对象，由①方案库维护；仅结论写到可编辑控件
+  $("conclusionText").value=ST.conclusion||"";
+  renderPlanView();
+  METRIC_HIDDEN=new Set(); DISS_HIDDEN=new Set();
+  renderPlanList(); renderBatches(); renderMetrics();
+  renderCrossPlans(); renderMeta(); renderDissPick(); drawMetricChart(); drawDissChart(); renderDissTable(); renderEval(); renderDissSetupView();
+  if(DATA_GENERATED) renderDataTable();
+}
+// 自填条件新增方案：展开/收起表单
+function toggleCustomForm(force){
+  const f=$("customPlanForm"); if(!f)return;
+  const show=(force===undefined)?(f.style.display==="none"):!!force;
+  f.style.display=show?"block":"none";
+  if(show){
+    $("cpName").value="自定义方案 "+(PLANS.length+1);
+    $("cpType").value="custom";
+    $("cpTemp").value=""; $("cpRh").value=""; $("cpCond").value=""; $("cpTimes").value="0,1,3,6";
+  }
+}
+// 按自填条件创建方案并勾选、切为当前
+function createCustomPlan(){
+  const name=$("cpName").value.trim()||("自定义方案 "+(PLANS.length+1));
+  const type=$("cpType").value||"custom";
+  const temp=$("cpTemp").value.trim(), rh=$("cpRh").value.trim(), cond=$("cpCond").value.trim();
+  const times=parseList($("cpTimes").value);
+  if(!times.length){alert("请至少填写一个考察时间点");return;}
+  syncCurPlan();
+  const p=newPlan(name,type,temp,rh,cond,times,
+    ST.batches.slice(),[],curveOf(ST));
+  PLANS.push(p);
+  if(CROSS_SEL===null)initCrossSel();
+  CROSS_SEL.add(p.id);                 // 新增即勾选，纳入考察
+  toggleCustomForm(false);
+  applyPlan(PLANS.length-1);
+}
+// 生成考察方案：以勾选的方案为本次考察集，校验并给出汇总提示
+function generateStudyPlans(){
+  syncCurPlan();
+  if(CROSS_SEL===null)initCrossSel();
+  const plans=PLANS.filter(p=>CROSS_SEL.has(p.id));
+  if(!plans.length){alert("请先在方案库勾选至少一个考察条件");return;}
+  const names=plans.map(p=>p.name||"未命名").join("、");
+  // 生成后把全部勾选方案列入②只读展示；当前编辑方案取其首套
+  GEN_IDS=new Set(plans.map(p=>p.id));
+  DATA_GENERATED=false; // ③新生成的考察方案集：④须重新点「生成数据回填表」才出表
+  initCrossViewSel();   // ⑤按本次生成的方案重建勾选（默认全选已生成方案）
+  applyPlan(PLANS.indexOf(plans[0]));
+  const tip=$("genTip");
+  if(tip){ tip.style.display="block"; tip.innerHTML=`<b>已生成 ${plans.length} 套考察方案</b>：${esc(names)}。全部方案已按方案库顺序列在上方「② 生成的考察方案」，当前编辑的是首套「${esc(plans[0].name||"未命名")}」；⑤并列表已按勾选方案刷新，④请点「生成数据回填表」后录入。`; }
+  const pv=$("planView"); if(pv)pv.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function addPlan(){
+  syncCurPlan();
+  const p=newPlan("新考察方案 "+(PLANS.length+1),"custom","","","",[],
+    ST.batches.slice(),
+    [],
+    curveOf(ST));
+  PLANS.push(p);
+  applyPlan(PLANS.length-1);
+}
+function copyPlan(i){
+  if(i===undefined)i=CUR;
+  syncCurPlan();
+  const src=PLANS[i];
+  const p=newPlan(src.name+"（副本）",src.type,src.temp,src.rh,src.cond||"",src.times.slice(),
+    src.batches.slice(),src.metrics.map(m=>({...m})),curveOf(src));
+  p.data=JSON.parse(JSON.stringify(src.data));
+  p.diss=JSON.parse(JSON.stringify(src.diss));
+  p.skip=src.skip?JSON.parse(JSON.stringify(src.skip)):undefined;
+  p.dissAt=src.dissAt?JSON.parse(JSON.stringify(src.dissAt)):null;
+  p.dissOn=!!src.dissOn;
+  p.conclusion=src.conclusion;
+  PLANS.splice(i+1,0,p);
+  applyPlan(i+1);
+}
+function delPlan(i){
+  if(PLANS.length<=1){alert("至少保留一个考察方案");return;}
+  if(!confirm("确定删除方案「"+(PLANS[i].name||"未命名")+"」？该方案的数据将一并删除。"))return;
+  syncCurPlan();
+  PLANS.splice(i,1);
+  const target=Math.min(i,PLANS.length-1);
+  applyPlan(target);
+}
+/* ---------- 解析工具 ---------- */
+function parseList(raw){
+  return String(raw||"").split(/[\r\n,，、;；\t]+|\s{2,}/).map(s=>s.trim()).filter(Boolean);
+}
+function numOrNull(v){
+  if(v===undefined||v===null||String(v).trim()==="")return null;
+  const n=parseFloat(v);return isNaN(n)?null:n;
+}
+function fmt(n){ return n===null?"":(Math.abs(n-Math.round(n))<1e-9?String(Math.round(n)):Number(n.toFixed(3)).toString()); }
+
+/* ---------- 批次 / 指标编辑 ---------- */
+// 批号全局共享：同一批样品分装到各考察条件，③填一次即对所有方案生效（勾选/生成后批号一致）
+function setBatchValue(i,v){
+  const val=String(v||"");
+  PLANS.forEach(p=>{ if(i<p.batches.length) p.batches[i]=val; });
+}
+function addBatch(name){
+  const val=(name!==undefined?name:"");   // 批号留空，由使用者填写（不预设 B001 之类）
+  PLANS.forEach(p=>p.batches.push(val));  // 所有方案同步增加批号位
+  renderBatches();
+}
+function renderBatches(){
+  if(!ST)return;
+  $("batches").innerHTML = ST.batches.map((b,i)=>`
+    <div class="edit-row">
+      <input type="text" value="${esc(b)}" oninput="setBatchValue(${i},this.value)" placeholder="批号">
+      <button onclick="delBatch(${i})" title="删除">×</button>
+    </div>`).join("");
+}
+function delBatch(i){
+  PLANS.forEach(p=>{ if(i<p.batches.length) p.batches.splice(i,1); });  // 所有方案同步删除
+  renderBatches(); renderEval();
+}
+
+// ③一次性列出全部已生成方案，每方案一组指标，分别编辑（编辑写回对应方案对象，不依赖当前 ST）
+function setMetricField(pid,i,field,val){
+  const p=findPlanById(pid); if(!p||!p.metrics[i])return;
+  p.metrics[i][field]=val;
+  renderPlanView(); renderCrossTable();
+}
+function addMetric(pid,name,unit,lo,hi,type){
+  const p=findPlanById(pid); if(!p)return;
+  p.metrics.push({name:name!==undefined?name:"新指标",unit:unit||"",lo:lo!==undefined?lo:"",hi:hi!==undefined?hi:"",type:type||"其他"});
+  renderMetrics(); renderPlanList(); renderPlanView(); renderCrossTable();
+}
+function renderMetrics(){
+  const badge=$("metricsPlanBadge");
+  const plans=(GEN_IDS&&GEN_IDS.size)?PLANS.filter(p=>GEN_IDS.has(p.id)):(ST?[ST]:[]);
+  if(badge)badge.textContent="共 "+plans.length+" 套已生成方案 · 各方案指标独立编辑（与①方案库同步）";
+  if(!plans.length){ $("metrics").innerHTML='<div class="hint">尚未生成考察方案，请先在①勾选并点「生成考察方案」。</div>'; return; }
+  let html="";
+  plans.forEach(p=>{
+    const pid=p.id, isCur=ST&&String(ST.id)===String(pid);
+    html+=`<div class="metric-group ${isCur?"cur":""}">
+      <div class="metric-group-hd" onclick="applyPlan(${PLANS.indexOf(p)})" title="点击切换为当前编辑方案">${esc(p.name||"未命名方案")}<span>${esc(TYPE_LABEL[p.type]||p.type||"自定义")} · ${esc(formatCond(p)||"")}</span>${isCur?'<span class="mg-cur">当前</span>':""}</div>`;
+    p.metrics.forEach((m,i)=>{
+      html+=`<div class="edit-row">
+        <input type="text" value="${esc(m.name)}" oninput="setMetricField('${pid}',${i},'name',this.value)" placeholder="指标" title="指标名称">
+        <input type="text" value="${esc(m.unit)}" oninput="setMetricField('${pid}',${i},'unit',this.value)" placeholder="单位" title="单位">
+        <input type="number" value="${esc(m.lo)}" oninput="setMetricField('${pid}',${i},'lo',this.value)" placeholder="下限" title="下限(留空不设)">
+        <input type="number" value="${esc(m.hi)}" oninput="setMetricField('${pid}',${i},'hi',this.value)" placeholder="上限" title="上限(留空不设)">
+        <select onchange="setMetricField('${pid}',${i},'type',this.value)" title="指标类型(决定评价规则)">
+          ${METRIC_TYPES.map(t=>`<option ${m.type===t?"selected":""}>${t}</option>`).join("")}
+        </select>
+        <button onclick="delMetric('${pid}',${i})" title="删除">×</button>
+      </div>`;
+    });
+    // 溶出曲线：该方案在①启用开关时显示一行虚拟行（不进 p.metrics，避免④单值回填表多一列）
+    if(p.dissOn && !p.metrics.some(m=>m.name==="溶出曲线")){
+      html+=`<div class="edit-row metric-curve-row">
+        <input type="text" value="溶出曲线" readonly title="多介质溶出曲线，数据在「溶出曲线数据表」按介质×取样点回填">
+        <input type="text" value="%" readonly title="单位：累积溶出度%">
+        <input type="text" value="多介质" readonly title="不设单一下限：按各介质各取样点评价">
+        <input type="text" value="多介质" readonly title="不设单一上限：按各介质各取样点评价">
+        <select disabled title="指标类型：溶出曲线"><option selected>溶出曲线</option></select>
+        <button onclick="toggleDissOn('${pid}',false)" title="关闭溶出曲线（与①指标行开关联动）">×</button>
+      </div>`;
+    }
+    html+=`<button class="btn btn-ghost" style="width:100%;margin:2px 0 0" onclick="addMetric('${pid}')">＋ 添加指标</button></div>`;
+  });
+  $("metrics").innerHTML=html;
+}
+function delMetric(pid,i){
+  const p=findPlanById(pid); if(!p)return;
+  p.metrics.splice(i,1);
+  // 指标索引前移：删除的索引 i 之后 skip 索引 -1，移除指向已删指标的项
+  if(p.skip)Object.keys(p.skip).forEach(t=>{
+    p.skip[t]=p.skip[t].filter(mi=>mi!==i).map(mi=>mi>i?mi-1:mi);
+    if(!p.skip[t].length)delete p.skip[t];
+  });
+  renderMetrics(); renderPlanView(); renderCrossTable();
+  if(ST&&String(ST.id)===String(pid))renderEval();
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); }
+// 有效批次：只保留已填批号者，保留原始索引 bi（data/diss 按 bi 存储，避免错位）
+// 用于所有展示/绘图/导出；③编辑区仍展示全部空框供填写
+function activeBatches(p){
+  return (p.batches||[]).map((b,bi)=>({b,bi})).filter(x=>String(x.b||"").trim()!=="");
+}
+
+/* ---------- 生成表格 ---------- */
+// 生成数据回填表所用的方案集：与②同源（GEN_IDS 里的已生成方案）；未生成时用全部 PLANS 兜底
+function dataPlans(){
+  let plans=PLANS.filter(p=>GEN_IDS.has(p.id));
+  if(!plans.length)plans=PLANS.slice();
+  return plans.filter(p=>p.times.length&&p.batches.length&&p.metrics.length);
+}
+function generate(){
+  // 显式生成：只有点③「生成数据回填表」或④「刷新表格」才走到这里
+  const plans=dataPlans();
+  if(!plans.length){ alert("请先在方案库设计考察方案，并至少有时间点、批次与指标");return; }
+  plans.forEach(p=>{
+    const oldData=p.data||{};
+    const nd={};
+    p.batches.forEach((_,b)=>{
+      nd[b]={};
+      p.times.forEach((_,t)=>{
+        nd[b][t]={};
+        p.metrics.forEach((_,m)=>{
+          nd[b][t][m]=(oldData[b]&&oldData[b][t]&&oldData[b][t][m])||"";
+        });
+      });
+    });
+    p.data=nd;
+  });
+  DATA_GENERATED=true;
+
+  renderMeta(); renderDataTable(); renderMetricSelect(); renderDissPick();
+  drawMetricChart(); drawDissChart(); renderEval();
+  renderCrossTable();
+}
+
+function renderMeta(){
+  // 初始/尚未生成数据回填表时，④不显示任何方案元信息（与 dataArea 空态一致）
+  if(!DATA_GENERATED){ $("meta").innerHTML=""; return; }
+  const typ=TYPE_LABEL[ST.type]||"自定义";
+  const grp=typeGroup(ST.type);
+  const cond=formatCond(ST);
+  $("meta").innerHTML=`<span>方案：<b>${esc(ST.name||"未命名")}</b></span><span>共 <b>${PLANS.length}</b> 个方案</span><span>大类：<b>${esc(grp)}</b></span><span>考察类型：<b>${esc(typ)}</b></span><span>条件：<b>${esc(cond||"未填")}</b></span><span>批次：<b>${activeBatches(ST).length}</b></span><span>时间点：<b>${ST.times.length}</b></span><span>指标：<b>${ST.metrics.length}</b></span><span>时点检测：<b>${countTestedSlots(ST)}</b> / ${activeBatches(ST).length*ST.times.length*ST.metrics.length} 数据位</span>`;
+}
+
+function renderDataTable(){
+  // 初始为空：未经用户显式点「生成数据回填表」前不生成任何表格
+  if(!DATA_GENERATED){ $("dataArea").innerHTML='<div class="empty">尚未生成数据回填表。请在上方「③ 考察批次、考察指标」点「生成数据回填表」。</div>'; return; }
+  const plans=dataPlans();
+  if(!plans.length){ $("dataArea").innerHTML='<div class="empty">暂无可回填的方案。请先在方案库设计考察方案，并点「生成考察方案」。</div>'; return; }
+  let out='';
+  plans.forEach((p,pi)=>{
+    const cur=ST&&p.id===ST.id;
+    let h=`<div class="dt-block${cur?" cur":""}">
+      <div class="dt-head" title="点击切换为当前方案（图表/评价随之切换）" onclick="applyPlan(PLANS.findIndex(q=>q.id===${p.id}))"><span class="dt-num">${pi+1}</span>${esc(p.name||"未命名方案")}<span class="dt-type">${esc(TYPE_LABEL[p.type]||p.type||"自定义")}</span>${cur?'<span class="dt-cur">当前</span>':""}<span class="dt-cond">${esc(formatCond(p)||"")}</span></div>`;
+    h+='<div class="tablebox" style="max-height:none;border:none;border-radius:0"><table><thead><tr><th>批次</th><th>考察时间</th>';
+    p.metrics.forEach(m=>{
+      const lim=[m.lo!==""?"≥"+esc(m.lo):"",m.hi!==""?"≤"+esc(m.hi):""].filter(Boolean).join(" ");
+      h+=`<th>${esc(m.name||"指标")}${m.unit?`<span class="sub">${esc(m.unit)}</span>`:""}${lim?`<span class="sub">${lim}</span>`:""}${m.type==="含量"||m.type==="有关物质"?`<span class="legend-tag tag-cqa">稳定性指示</span>`:""}</th>`;
+    });
+    h+='</tr></thead><tbody>';
+    activeBatches(p).forEach(({b,bi})=>{
+      p.times.forEach((t,ti)=>{
+        h+=`<tr><td class="rowlab">${esc(b)}</td><td>${esc(t)}</td>`;
+        p.metrics.forEach((m,mi)=>{
+          if(!isTested(p,ti,mi)){ h+=`<td class="td-na" title="该时间点未勾选检测此指标">—</td>`; return; }
+          const v=(p.data[bi]&&p.data[bi][ti])?p.data[bi][ti][mi]:"";
+          h+=`<td class="resp-cell" data-pid="${p.id}" data-b="${bi}" data-t="${ti}" data-m="${mi}"><input type="text" value="${esc(v)}" oninput="onDataInput('${p.id}',${bi},${ti},${mi},this.value)" onchange="afterDataChange()"></td>`;
+        });
+        h+='</tr>';
+      });
+    });
+    if(!activeBatches(p).length) h+=`<tr><td colspan="${2+p.metrics.length}" style="color:var(--muted);text-align:center;padding:14px">请先在「③ 考察批次」填写批号</td></tr>`;
+    h+='</tbody></table></div></div>';
+    out+=h;
+  });
+  $("dataArea").innerHTML=out;
+  paintLimits();
+}
+function onDataInput(pid,b,t,m,v){
+  const p=PLANS.find(q=>String(q.id)===String(pid)); if(!p)return;
+  if(!p.data[b])p.data[b]={}; if(!p.data[b][t])p.data[b][t]={};
+  p.data[b][t][m]=v;
+}
+function afterDataChange(){ paintLimits(); drawMetricChart(); renderEval(); renderCrossTable(); }
+
+/* ---------- 多条件并列表：同一批号/时间点，横向并列各考察条件 ---------- */
+let CROSS_SEL=null;        // ①方案库勾选（任意方案均可多选，决定生成哪些考察方案）
+let CROSS_VIEW_SEL=null;   // ⑤并列表勾选（仅已生成回填表的方案，独立于①）
+let CROSS_UNDO=[];         // 撤销栈：同时保存①和⑤的勾选快照
+
+function pushCrossUndo(){ // 变更前压栈（含当前勾选快照）
+  if(CROSS_SEL===null)initCrossSel();
+  CROSS_UNDO.push({lib:new Set(CROSS_SEL),view:new Set(CROSS_VIEW_SEL||[])});
+  if(CROSS_UNDO.length>50)CROSS_UNDO.shift();
+}
+function undoCross(){      // 撤销最近一次勾选/取消
+  if(!CROSS_UNDO.length){ if(typeof alert==="function")alert("没有可撤销的勾选操作"); return; }
+  const snap=CROSS_UNDO.pop();
+  CROSS_SEL=snap.lib; CROSS_VIEW_SEL=snap.view;
+  renderPlanList(); renderCrossPlans(); renderCrossTable();
+}
+
+function initCrossSel(){
+  CROSS_SEL=new Set();   // ①初始全部不勾选，由使用者自行纳入考察（可随时多选）
+  initCrossViewSel();
+}
+function initCrossViewSel(){
+  CROSS_VIEW_SEL=new Set();
+  // ⑤默认纳入全部已生成回填表的方案（含高温多水平），避免生成的条件在并列表缺席
+  crossCandidates().forEach(p=>CROSS_VIEW_SEL.add(p.id));
+}
+// ⑤可用的条件＝④回填表中已生成的方案；未生成的方案不在此显示（不做全量兜底）
+function crossCandidates(){
+  return PLANS.filter(p=>GEN_IDS.has(p.id)&&p.times.length&&p.batches.length&&p.metrics.length);
+}
+function crossMetricNames(plans){
+  const names=[];
+  plans.forEach(p=>p.metrics.forEach(m=>{ const n=m.name||"指标"; if(names.indexOf(n)<0)names.push(n); }));
+  return names;
+}
+function renderCrossPlans(){
+  const box=$("crossPlans"); if(!box)return;
+  if(CROSS_VIEW_SEL===null) initCrossViewSel();
+  const plans=crossCandidates();
+  // 只清理⑤自己的勾选集合，绝不影响①方案库的勾选（①可任意多选）
+  const ids=new Set(plans.map(p=>p.id));
+  [...CROSS_VIEW_SEL].forEach(id=>{ if(!ids.has(id))CROSS_VIEW_SEL.delete(id); });
+  if(!plans.length){ box.innerHTML='<div class="hint" style="margin:0">尚未生成数据回填表，暂无可核对条件。</div>'; return; }
+  box.innerHTML=plans.map(p=>{
+    const on=CROSS_VIEW_SEL.has(p.id);
+    return `<label class="cp ${on?"on":""}" title="点选纳入/移出横向并列表"><input type="checkbox" ${on?"checked":""} onchange="toggleCrossViewPlan(${p.id},this.checked)">${esc(p.name||"方案")}<span style="opacity:.7;font-weight:400"> · ${esc(formatCond(p)||TYPE_LABEL[p.type]||"")}</span></label>`;
+  }).join("");
+}
+// ①方案库勾选：任意多选；若该方案已在④生成表，则同步纳入⑤
+function toggleCrossPlan(id,on){
+  if(CROSS_SEL===null)initCrossSel();
+  if((on&&CROSS_SEL.has(id))||(!on&&!CROSS_SEL.has(id)))return; // 无变化不记录
+  pushCrossUndo();
+  if(on)CROSS_SEL.add(id);else CROSS_SEL.delete(id);
+  if(CROSS_VIEW_SEL&&crossCandidates().some(p=>p.id===id)){
+    if(on)CROSS_VIEW_SEL.add(id);else CROSS_VIEW_SEL.delete(id);
+  }
+  renderPlanList(); renderCrossPlans(); renderCrossTable();
+}
+// ①全选/取消：作用于全部方案（与⑤独立）
+function crossAll(on){
+  if(CROSS_SEL===null)initCrossSel();
+  if(CROSS_SEL.size===(on?PLANS.length:0))return; // 已是目标态不记录
+  pushCrossUndo();
+  CROSS_SEL.clear();
+  if(on)PLANS.forEach(p=>CROSS_SEL.add(p.id));
+  const ids=new Set(crossCandidates().map(p=>p.id));
+  [...(CROSS_VIEW_SEL||[])].forEach(id=>{ if(!ids.has(id))CROSS_VIEW_SEL.delete(id); });
+  crossCandidates().forEach(p=>{ if(on)CROSS_VIEW_SEL.add(p.id);else CROSS_VIEW_SEL.delete(p.id); });
+  renderPlanList(); renderCrossPlans(); renderCrossTable();
+}
+// ⑤全选/清空：只作用于已生成回填表的方案
+function crossViewAll(on){
+  if(CROSS_VIEW_SEL===null)initCrossViewSel();
+  const plans=crossCandidates();
+  if(CROSS_VIEW_SEL.size===(on?plans.length:0))return;
+  pushCrossUndo();
+  CROSS_VIEW_SEL.clear();
+  if(on)plans.forEach(p=>CROSS_VIEW_SEL.add(p.id));
+  renderCrossPlans(); renderCrossTable();
+}
+function toggleCrossViewPlan(id,on){
+  if(CROSS_VIEW_SEL===null)initCrossViewSel();
+  if((on&&CROSS_VIEW_SEL.has(id))||(!on&&!CROSS_VIEW_SEL.has(id)))return;
+  pushCrossUndo();
+  if(on)CROSS_VIEW_SEL.add(id);else CROSS_VIEW_SEL.delete(id);
+  renderCrossPlans(); renderCrossTable();
+}
+// 时间点排序：能取到数值的按数值升序（0,5,10天 或 0,3,6,12月），纯文本排后
+function crossTimeSort(a,b){
+  const na=parseFloat(a),nb=parseFloat(b);
+  const fa=isNaN(na),fb=isNaN(nb);
+  if(fa&&fb)return String(a).localeCompare(String(b));
+  if(fa)return 1; if(fb)return -1; return na-nb;
+}
+// 时间点归一化：提取数值键（0天/0月/0→0），合并为同一考察时间点
+function crossTimeKey(t){ const n=parseFloat(t); return isNaN(n)?("s:"+String(t).trim()):("n:"+n); }
+// 考察时间显示：带"天/日/次"的保留原样；纯数字（加速/中间/长期，单位为月）显示为「N月」；0 统一显示为「0天」
+function crossTimeLabel(key,raws){
+  if(key.indexOf("n:")===0){
+    const n=parseFloat(key.slice(2));
+    const hasDay=raws.some(t=>/天|日/.test(t));
+    const hasTimes=raws.some(t=>/次/.test(t));
+    if(n===0)return "0";                       // 起步点统一显示 0（0天/0月/0次 合并）
+    if(hasDay)return n+"天";
+    if(hasTimes)return n+"次";
+    return n+"月";                              // 纯数字时间点＝月
+  }
+  return raws[0]||key;
+}
+function renderCrossTable(){
+  const area=$("crossArea"); if(!area)return;
+  if(CROSS_VIEW_SEL===null)initCrossViewSel();
+  // 只取④已生成回填表且被勾选的方案
+  const plans=crossCandidates().filter(p=>CROSS_VIEW_SEL.has(p.id));
+  if(!plans.length){ area.innerHTML='<div class="empty">请在上方勾选至少一套已生成回填表的考察条件。</div>'; return; }
+  // 影响因素单独成组，正式稳定性（加速/中间条件/长期等）另成一组；组内再按指标分表
+  const groups=[
+    {title:"影响因素试验（开发性考察 · 多为天／次）",plans:plans.filter(p=>INFLUENCE_TYPES.has(p.type))},
+    {title:"正式稳定性及其他（加速／中间条件／长期 · 多为月）",plans:plans.filter(p=>!INFLUENCE_TYPES.has(p.type))}
+  ].filter(g=>g.plans.length);
+  let h='';
+  groups.forEach(g=>{
+    const names=crossMetricNames(g.plans);
+    if(!names.length)return;
+    h+=`<div class="cross-group-title">${esc(g.title)}<small>共 ${g.plans.length} 套条件</small></div>`;
+    // 行 = 批次（按本组方案并集）× 时间点（0天/0月/0 合并；纯数字显示「N月」）
+    const batches=[], tkMap=new Map();
+    g.plans.forEach(p=>{
+      activeBatches(p).forEach(({b})=>{ if(!batches.includes(b))batches.push(b); });
+      p.times.forEach(t=>{
+        const k=crossTimeKey(t);
+        if(!tkMap.has(k))tkMap.set(k,{key:k,raws:[],first:t});
+        const e=tkMap.get(k); if(e.raws.indexOf(t)<0)e.raws.push(t);
+      });
+    });
+    const timeRows=[...tkMap.values()].sort((a,b)=>crossTimeSort(a.first,b.first));
+    names.forEach(name=>{
+      const def=g.plans.map(p=>p.metrics.find(m=>(m.name||"指标")===name)).find(Boolean)||{};
+      const bits=[];
+      if(def.unit)bits.push(esc(def.unit));
+      if(def.lo!==""&&def.lo!==undefined)bits.push("≥"+esc(def.lo));
+      if(def.hi!==""&&def.hi!==undefined)bits.push("≤"+esc(def.hi));
+      h+=`<div class="cross-metric-title">${esc(name)}${bits.length?`<small>${bits.join(" · ")}</small>`:""}</div>`;
+      h+='<div class="tablebox" style="max-height:none;border:none;border-radius:0"><table><thead><tr><th>批号</th><th>考察时间</th>';
+      g.plans.forEach(p=>{
+        h+=`<th>${esc(p.name||"方案")}<br><small>${esc(formatCond(p)||TYPE_LABEL[p.type]||"")}</small></th>`;
+      });
+      h+='</tr></thead><tbody>';
+      batches.forEach(bLabel=>{
+        timeRows.forEach(row=>{
+          const label=crossTimeLabel(row.key,row.raws);
+          h+=`<tr><td class="rowlab">${esc(bLabel)}</td><td>${esc(label)}</td>`;
+          g.plans.forEach(p=>{
+            const bi=p.batches.findIndex(b=>String(b||"").trim()!==""&&b===bLabel);
+            const ti=p.times.findIndex(tt=>crossTimeKey(tt)===row.key);
+            const mi=p.metrics.findIndex(m=>(m.name||"指标")===name);
+            if(bi<0||ti<0||mi<0||!isTested(p,ti,mi)){ h+='<td class="td-na" title="该方案该时间点未勾选检测此指标">—</td>'; return; }
+            const v=(p.data[bi]&&p.data[bi][ti]&&p.data[bi][ti][mi]!==undefined)?p.data[bi][ti][mi]:"";
+            // 只读汇总：数据直接取④回填表写入的 p.data，不在此录入
+            h+=`<td class="resp-cell cross-ro" data-pid="${p.id}" data-b="${bi}" data-t="${ti}" data-m="${mi}" title="来源于「④ 指标数据回填」表，请在该表录入">${v!==""?esc(v):'<span class="cross-blank">—</span>'}</td>`;
+          });
+          h+='</tr>';
+        });
+      });
+      h+='</tbody></table></div>';
+    });
+  });
+  area.innerHTML=h||'<div class="empty">所勾选方案尚未设置考察指标。</div>';
+  paintCrossLimits();
+}
+function onCrossInput(pid,b,t,m,v){
+  const p=PLANS.find(q=>q.id===pid); if(!p)return;
+  if(!p.data[b])p.data[b]={}; if(!p.data[b][t])p.data[b][t]={};
+  p.data[b][t][m]=v;
+}
+function crossAfterChange(){
+  // 写回已完成，仅做轻量刷新：标色 + 当前方案图/评价（不重建整表以免失焦）
+  paintCrossLimits(); drawMetricChart(); renderEval();
+}
+function paintCrossLimits(){
+  document.querySelectorAll('#crossArea td.resp-cell').forEach(td=>{
+    const p=PLANS.find(q=>q.id===+td.dataset.pid); if(!p)return;
+    const b=+td.dataset.b,t=+td.dataset.t,mi=+td.dataset.m;
+    const m=p.metrics[mi]; if(!m)return;
+    const raw=(p.data[b]&&p.data[b][t])?p.data[b][t][mi]:"";
+    let base=null;
+    if(m.type==="含量")base=baseValueOf(p,mi);
+    const cls=metricState(m,raw,base);
+    td.classList.remove("over","sig"); if(cls)td.classList.add(cls);
+  });
+}
+
+/* 超限 / 显著变化标色 */
+function metricState(m,val,baseVal){
+  const v=numOrNull(val);
+  if(v===null)return "";
+  if(m.lo!==""&&v<parseFloat(m.lo))return "over";
+  if(m.hi!==""&&v>parseFloat(m.hi))return "over";
+  if(m.type==="含量"&&baseVal!==null&&baseVal!==0&&Math.abs(v-baseVal)/Math.abs(baseVal)>=0.05)return "sig";
+  return "";
+}
+function baseValueOf(p,mi){
+  // 第一时间点的第一个非空值作为该方案该指标基线
+  for(let b=0;b<p.batches.length;b++){
+    for(let t=0;t<p.times.length;t++){
+      if(!isTested(p,t,mi))continue;
+      const v=numOrNull(p.data[b][t][mi]);
+      if(v!==null)return v;
+    }
+  }
+  return null;
+}
+function baseValue(mi){ return baseValueOf(ST,mi); }
+function paintLimits(){
+  document.querySelectorAll('#dataArea td.resp-cell[data-pid]').forEach(td=>{
+    const p=PLANS.find(q=>String(q.id)===String(td.dataset.pid)); if(!p)return;
+    const b=+td.dataset.b,t=+td.dataset.t,mi=+td.dataset.m;
+    const m=p.metrics[mi]; if(!m)return;
+    const base=(m.type==="含量"||m.type==="有关物质"||m.type==="水分")?baseValueOf(p,mi):null;
+    const raw=(p.data[b]&&p.data[b][t])?p.data[b][t][mi]:"";
+    const st=metricState(m,raw,base);
+    td.className="resp-cell"+(st?" "+st:"");
+  });
+}
+
+/* ---------- 数据评价提示 ---------- */
+function renderEval(){
+  if(!ST.metrics.length||!ST.times.length||!ST.data||!ST.data[0]){$("evalBox").style.display="none";$("conclBox").style.display="none";return;}
+  const lines=[],summary=[];
+  ST.metrics.forEach((m,mi)=>{
+    const base=(m.type==="含量"||m.type==="有关物质"||m.type==="水分")?baseValue(mi):null;
+    let over=0,sig=0,filled=0,maxDev=0;
+    activeBatches(ST).forEach(({bi:b})=>ST.times.forEach((_,t)=>{
+      if(!isTested(ST,t,mi))return;
+      const raw=ST.data[b][t][mi],v=numOrNull(raw);
+      if(v===null)return;filled++;
+      if(m.lo!==""&&v<parseFloat(m.lo))over++;
+      if(m.hi!==""&&v>parseFloat(m.hi))over++;
+      if(m.type==="含量"&&base!==null&&base!==0){
+        const dev=Math.abs(v-base)/Math.abs(base)*100;
+        if(dev>=5)sig++; if(dev>maxDev)maxDev=dev;
+      }
+    }));
+    if(!filled)return;
+    let tag='<span class="lvl green">数据已填</span>';
+    let msg=`${esc(m.name||"指标")}：${filled} 个数据点`;
+    if(m.hi!==""||m.lo!=="")msg+=`，规格 [${m.lo===""?"—":m.lo}, ${m.hi===""?"—":m.hi}]${m.unit?esc(m.unit):""}`;
+    if(over>0){tag='<span class="lvl red">超限</span>';msg+=`；<b>${over} 点超规格限</b>`;}
+    else if(sig>0){tag='<span class="lvl orange">关注</span>';msg+=`；<b>${sig} 点含量较基线变化 ≥5%</b>（最大 ${maxDev.toFixed(1)}%），达 ICH Q1 草案显著变化阈值`;}
+    else if(m.type==="含量"&&base!==null)msg+=`；含量最大偏离基线 ${maxDev.toFixed(1)}%`;
+    lines.push(tag+msg);
+    summary.push({name:m.name||"指标",over,sig,filled,maxDev});
+  });
+  if(!lines.length){$("evalBox").style.display="none";$("conclBox").style.display="none";return;}
+  $("evalBox").style.display="block";
+  $("evalBox").innerHTML=`<h4>数据评价提示（依据 ICH Q1 草案，须按生效版本与品种确认）</h4>${lines.join("<br>")}`;
+
+  // 汇总结论的客观汇总（事实罗列，不下结论）
+  const totalPts=countTestedSlots(ST);
+  const filledPts=summary.reduce((s,x)=>s+x.filled,0);
+  const overMetrics=summary.filter(x=>x.over>0),sigMetrics=summary.filter(x=>x.sig>0);
+  const auto=[];
+  auto.push(`考察覆盖：${activeBatches(ST).length} 批 × ${ST.times.length} 时间点 × ${ST.metrics.length} 指标，按"时点检测"矩阵共 ${totalPts} 个应检数据位，已回填 ${filledPts} 个（${totalPts?Math.round(filledPts/totalPts*100):0}%）。`);
+  auto.push(overMetrics.length?`超规格限：${overMetrics.map(x=>`${esc(x.name)}（${x.over} 点）`).join("、")}。`:`超规格限：已回填数据点中未发现超限。`);
+  auto.push(sigMetrics.length?`含量较基线变化 ≥5%：${sigMetrics.map(x=>`${esc(x.name)}（${x.sig} 点，最大 ${x.maxDev.toFixed(1)}%）`).join("、")}。`:`含量较基线变化 ≥5%：未检出。`);
+  const hasDiss=dissHasData(ST), nMedia=(ST.dissMedia||[]).length;
+  auto.push(hasDiss?`溶出数据：已设置 ${nMedia} 种介质 × ${ST.dissTimes.length} 个取样点并回填数据，详见溶出曲线。`:`溶出数据：${ST.dissTimes.length?"已设置"+(nMedia?" "+nMedia+" 种介质 × ":" ")+ST.dissTimes.length+" 个取样点但尚未回填数据":"未设置取样点"}。`);
+  $("conclAuto").innerHTML=auto.join("<br>");
+  $("conclBox").style.display="block";
+}
+
+/* ---------- 溶出数据 ---------- */
+// 把某方案的 diss 规范化为 diss[批次][考察时间][介质索引][取样点索引]，保留仍有效的旧值；
+// 兼容旧结构 diss[批次][考察时间][取样点索引]（无介质层）→ 视为第 0 种介质。
+function dissHasData(p){
+  return (p.dissTimes||[]).length && p.batches.some((_,b)=>p.times.some((_,t)=>{
+    const cell=p.diss&&p.diss[b]&&p.diss[b][t];
+    if(!cell)return false;
+    return Object.keys(cell).some(m=>{
+      const v=cell[m];
+      if(v&&typeof v==="object")return Object.values(v).some(x=>numOrNull(x)!==null); // 新结构
+      return numOrNull(v)!==null;                                                      // 旧结构
+    });
+  }));
+}
+function normalizeDiss(p){
+  if(!p.dissMedia||!p.dissMedia.length)p.dissMedia=["水"];
+  if(!p.dissTimes||!p.dissTimes.length)p.dissTimes=DISS_TIME_OPTIONS.slice(0,6);
+  const old=p.diss||{}; p.diss={};
+  p.batches.forEach((_,b)=>{
+    p.diss[b]={};
+    p.times.forEach((_,t)=>{
+      p.diss[b][t]={};
+      p.dissMedia.forEach((_,m)=>{
+        p.diss[b][t][m]={};
+        p.dissTimes.forEach((_,d)=>{
+          let v="";
+          const cell=old[b]&&old[b][t]?old[b][t]:null;
+          if(cell){
+            const cm=cell[m];
+            if(cm && typeof cm==="object")v=cm[d]||"";            // 新结构：介质层是对象 {取样点索引:值}
+            else if(m===0 && cell[d]!==undefined)v=cell[d]||"";   // 旧结构：无介质层，归到介质0
+          }
+          p.diss[b][t][m][d]=v;
+        });
+      });
+    });
+  });
+}
+// ⑥溶出数据回填表：与左栏「溶出曲线设置」一一对应，逐套已生成方案各出一块
+function renderDissTable(){
+  const area=$("dissArea"); if(!area)return;
+  // 与左栏卡片同源：只取已生成且启用溶出曲线的方案（GEN_IDS + dissOn），未启用的不显示
+  const plans=PLANS.filter(p=>GEN_IDS.has(p.id)&&p.dissOn);
+  if(!plans.length){ area.innerHTML='<div class="empty">尚未生成启用溶出曲线的考察方案。请在左栏「① 考察方案库」对应方案的指标行勾选紫色「溶出曲线」开关，并点「⚙ 生成考察方案」。</div>'; return; }
+  let out='';
+  plans.forEach((p,pi)=>{
+    const cur=ST&&p.id===ST.id;
+    const head=`<div class="dt-head" title="点击切换为当前方案（图表随之切换）" onclick="applyPlan(${PLANS.indexOf(p)})"><span class="dt-num">${pi+1}</span>${esc(p.name||"未命名方案")}<span class="dt-type">${esc(TYPE_LABEL[p.type]||p.type||"自定义")}</span>${cur?'<span class="dt-cur">当前</span>':""}<span class="dsc-badge">溶出曲线已启用</span><span class="dt-cond">${esc(formatCond(p)||"")}</span></div>`;
+    curveOf(p); refreshDissDerived(p); normalizeDiss(p);
+    if(!p.times.length||!p.batches.length){
+      out+=`<div class="dt-block${cur?" cur":""}">${head}<div style="padding:10px 12px;font-size:11px;color:var(--muted)">请先设置该方案的批次与考察时间点。</div></div>`;
+      return;
+    }
+    let h=`<div class="dt-block${cur?" cur":""}">${head}<div class="tablebox" style="max-height:none;border:none;border-radius:0"><table><thead><tr><th rowspan="2">批次</th><th rowspan="2">考察时间</th>`;
+    p.dissMedia.forEach(m=>{
+      const pts=p.dissCurve[m]||[];
+      h+=`<th colspan="${Math.max(1,pts.length)}">${esc(m)}</th>`;
+    });
+    h+='</tr><tr>';
+    p.dissMedia.forEach(m=>{
+      const pts=p.dissCurve[m]||[];
+      if(!pts.length){ h+='<th>未设取样点</th>'; return; }
+      pts.forEach(dt=>{ h+=`<th>${esc(dt)}<span class="sub">min</span></th>`; });
+    });
+    h+='</tr></thead><tbody>';
+    activeBatches(p).forEach(({b,bi})=>p.times.forEach((t,ti)=>{
+      h+=`<tr><td class="rowlab">${esc(b)}</td><td>${esc(t)}</td>`;
+      p.dissMedia.forEach((m,mi)=>{
+        const pts=p.dissCurve[m]||[];
+        if(!pts.length){ h+='<td class="td-na" title="该介质未勾选取样点">—</td>'; return; }
+        pts.forEach(pt=>{
+          const di=p.dissTimes.indexOf(pt);
+          if(!dissAtOn(p,t,m)||di<0){ h+='<td class="td-na" title="该考察时间点未选检此介质">—</td>'; return; }
+          h+=`<td><input type="text" value="${esc(p.diss[bi][ti][mi][di]||"")}" oninput="onDissInput('${p.id}',${bi},${ti},${mi},${di},this.value)" onchange="drawDissChart()"></td>`;
+        });
+      });
+      h+='</tr>';
+    }));
+    h+='</tbody></table></div></div>';
+    out+=h;
+  });
+  area.innerHTML=out;
+  renderDissPick(); drawDissChart();
+}
+// 溶出数据写入对应方案（不串到当前方案）
+function onDissInput(pid,b,t,mi,di,v){
+  const p=findPlanById(pid); if(!p)return;
+  if(!p.diss)p.diss={};
+  if(!p.diss[b])p.diss[b]={};
+  if(!p.diss[b][t])p.diss[b][t]={};
+  if(!p.diss[b][t][mi])p.diss[b][t][mi]={};
+  p.diss[b][t][mi][di]=v;
+}
+
+/* ---------- 下拉选项 ---------- */
+function renderMetricSelect(){
+  $("metricSelect").innerHTML=ST.metrics.map((m,i)=>`<option value="${i}">${esc(m.name||"指标"+(i+1))}${m.unit?" ("+esc(m.unit)+")":""}</option>`).join("");
+}
+function onDissViewChange(){ renderDissPick(); drawDissChart(); }
+function renderDissPick(){
+  const mode=$("dissView").value;
+  // dissPick：byMedia/byTime 选考察时间点，byBatch 选批次
+  $("dissPick").innerHTML = mode==="byBatch"
+    ? activeBatches(ST).map(({b,bi})=>`<option value="${bi}">${esc(b)}（对比时间点）</option>`).join("")
+    : ST.times.map((t,i)=>`<option value="${i}">${esc(t)}（对比${mode==="byMedia"?"介质":"批次"}）</option>`).join("");
+  // dissMediaPick：byTime/byBatch 需要选介质；byMedia 时隐藏
+  const mp=$("dissMediaPick");
+  if(mp){
+    if(mode==="byMedia"){ mp.style.display="none"; }
+    else{
+      mp.style.display="";
+      mp.innerHTML=(ST.dissMedia||[]).map((m,i)=>`<option value="${i}">${esc(m)}</option>`).join("");
+    }
+  }
+}
+
+/* ---------- 通用绘图 ---------- */
+function prepCanvas(canvas){
+  const dpr=window.devicePixelRatio||1;
+  const w=canvas.parentElement.clientWidth||720;
+  const h=360;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  canvas.style.height=h+"px";
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function niceRange(vals,hLines){
+  const all=vals.concat(hLines).filter(v=>v!==null&&!isNaN(v));
+  if(!all.length)return {min:0,max:100};
+  let mn=Math.min(...all),mx=Math.max(...all);
+  if(mx-mn<1e-9){mx=mn+1;mn=mn-1;}
+  const pad=(mx-mn)*0.12;
+  return {min:mn-pad,max:mx+pad};
+}
+function drawFrame(ctx,w,h,pad,xLabels,yMin,yMax,yTitle){
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle="#e2e8f0";ctx.lineWidth=1;ctx.font="11px Segoe UI, Microsoft YaHei";
+  ctx.fillStyle="#64748b";
+  const pw=w-pad.l-pad.r,ph=h-pad.t-pad.b;
+  const ticks=5;
+  for(let i=0;i<=ticks;i++){
+    const y=pad.t+ph*i/ticks;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();
+    const val=yMax-(yMax-yMin)*i/ticks;
+    ctx.textAlign="right";ctx.textBaseline="middle";
+    ctx.fillText(Number(val.toFixed(2)).toString(),pad.l-6,y);
+  }
+  xLabels.forEach((lab,i)=>{
+    const x=pw<=0?pad.l:pad.l+pw*(xLabels.length<=1?0.5:i/(xLabels.length-1));
+    ctx.textAlign="center";ctx.textBaseline="top";ctx.fillStyle="#64748b";
+    ctx.fillText(String(lab),x,pad.t+ph+8);
+  });
+  ctx.save();ctx.translate(14,pad.t+ph/2);ctx.rotate(-Math.PI/2);
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#334155";ctx.font="12px Segoe UI, Microsoft YaHei";
+  ctx.fillText(yTitle||"",0,0);ctx.restore();
+  return {pw,ph};
+}
+function drawSeries(ctx,series,xLabels,yMin,yMax,pad,pw,ph,hidden){
+  const X=i=>pw<=0?pad.l+pw:pad.l+pw*(xLabels.length<=1?0.5:i/(xLabels.length-1));
+  const Y=v=>pad.t+ph*(yMax-v)/(yMax-yMin);
+  series.forEach((s,si)=>{
+    if(hidden.has(si))return;
+    ctx.strokeStyle=s.color;ctx.lineWidth=2.2;ctx.beginPath();
+    let started=false;
+    s.vals.forEach((v,i)=>{
+      if(v===null||isNaN(v)){started=false;return;}
+      const x=X(i),y=Y(v);
+      if(!started){ctx.moveTo(x,y);started=true;}else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    s.vals.forEach((v,i)=>{
+      if(v===null||isNaN(v))return;
+      ctx.fillStyle="#fff";ctx.strokeStyle=s.color;ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.arc(X(i),Y(v),3.2,0,Math.PI*2);ctx.fill();ctx.stroke();
+    });
+  });
+  return {X,Y};
+}
+function drawLimitLines(ctx,hLines,yMin,yMax,pad,pw,ph){
+  hLines.forEach(l=>{
+    if(l.y===null||isNaN(l.y))return;
+    const y=pad.t+ph*(yMax-l.y)/(yMax-yMin);
+    if(y<pad.t-1||y>pad.t+ph+1)return;
+    ctx.save();ctx.setLineDash([6,4]);ctx.strokeStyle=l.color||"#94a3b8";ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+pw,y);ctx.stroke();ctx.restore();
+    ctx.fillStyle=l.color||"#94a3b8";ctx.font="10px Segoe UI, Microsoft YaHei";
+    ctx.textAlign="left";ctx.textBaseline="bottom";ctx.fillText(l.label,pad.l+4,y-2);
+  });
+}
+function renderLegend(el,series,hidden,tipId,geo,canvas){
+  el.innerHTML=series.map((s,i)=>`<span class="item" data-i="${i}"><input type="checkbox" ${hidden.has(i)?"":"checked"}><i class="swatch" style="background:${s.color}"></i>${esc(s.name)}</span>`).join("");
+  el.querySelectorAll(".item").forEach(it=>{
+    it.querySelector("input").addEventListener("change",e=>{
+      const i=+it.dataset.i;
+      if(e.target.checked)hidden.delete(i);else hidden.add(i);
+      if(tipId==="metric")drawMetricChart();else drawDissChart();
+    });
+  });
+}
+function attachHover(canvas,tip,geo,series,hidden){
+  canvas.onmousemove=e=>{
+    if(!geo||!series.length){tip.style.display="none";return;}
+    const r=canvas.getBoundingClientRect();
+    const mx=(e.clientX-r.left)*(canvas.clientWidth/r.width||1);
+    const n=geo.xLabels.length;
+    let idx=0,best=Infinity;
+    for(let i=0;i<n;i++){const d=Math.abs(geo.X(i)-mx);if(d<best){best=d;idx=i;}}
+    if(best>40){tip.style.display="none";return;}
+    const rows=series.map((s,i)=>hidden.has(i)?null:`<span style="color:${s.color}">●</span> ${esc(s.name)}: ${fmt(s.vals[idx])}`).filter(Boolean);
+    if(!rows.length){tip.style.display="none";return;}
+    tip.innerHTML=`<b>${esc(geo.xLabels[idx])}</b><br>${rows.join("<br>")}`;
+    tip.style.display="block";
+    const left=Math.min(Math.max(geo.X(idx)+12,4),canvas.clientWidth-tip.offsetWidth-4);
+    tip.style.left=left+"px";tip.style.top="8px";
+  };
+  canvas.onmouseleave=()=>{tip.style.display="none";};
+}
+
+/* ---------- 指标趋势图 ---------- */
+let METRIC_GEO=null;
+// 单个指标的趋势图数据（供可见多图与报告隐藏画布共用）
+function metricChartData(mi){
+  const m=ST.metrics[mi];
+  if(!m||!ST.times.length||!ST.data||!ST.data[0])return null;
+  const series=activeBatches(ST).map(({b,bi})=>({
+    name:b,color:COLORS[bi%COLORS.length],
+    vals:ST.times.map((_,ti)=>isTested(ST,ti,mi)?numOrNull(ST.data[bi][ti][mi]):null)
+  }));
+  const hLines=[];
+  if(m.lo!=="")hLines.push({y:parseFloat(m.lo),label:"下限 "+m.lo,color:"#94a3b8"});
+  if(m.hi!=="")hLines.push({y:parseFloat(m.hi),label:"上限 "+m.hi,color:"#94a3b8"});
+  return {m,series,hLines};
+}
+// 把第 mi 个指标画到指定画布（可见图块 / 报告隐藏画布）
+function drawMetricInto(mi,canvasId,tipId,legendId){
+  const cv=$(canvasId); if(!cv)return;
+  const d=metricChartData(mi);
+  if(!d){ try{cv.getContext("2d").clearRect(0,0,cv.width,cv.height);}catch(e){} const lg=$(legendId); if(lg)lg.innerHTML=""; return; }
+  const {ctx,w,h}=prepCanvas(cv);
+  const vals=d.series.flatMap(s=>s.vals);
+  const rng=niceRange(vals,d.hLines.map(l=>l.y));
+  const pad={l:56,r:18,t:22,b:46};
+  const {pw,ph}=drawFrame(ctx,w,h,pad,ST.times,rng.min,rng.max,d.m.unit||d.m.name);
+  drawLimitLines(ctx,d.hLines,rng.min,rng.max,pad,pw,ph);
+  const g=drawSeries(ctx,d.series,ST.times,rng.min,rng.max,pad,pw,ph,METRIC_HIDDEN);
+  const geo={...g,xLabels:ST.times};
+  METRIC_GEO=geo;
+  const tip=$(tipId), lg=$(legendId);
+  if(tip&&lg){
+    renderLegend(lg,d.series,METRIC_HIDDEN,"metric",geo,cv);
+    attachHover(cv,tip,geo,d.series,METRIC_HIDDEN);
+  }
+}
+// ⑦指标趋势图：每个考察指标各出一张图、全部列出（无下拉选择）
+function drawMetricChart(){
+  const area=$("metricChartsArea"); if(!area)return;
+  const mets=(ST&&ST.metrics)||[];
+  if(!mets.length||!ST.times.length||!ST.data||!ST.data[0]){
+    area.innerHTML='<div class="empty">尚未生成数据回填表。请先在④点「生成数据回填表」并回填数据。</div>';
+  }else{
+    let h="";
+    mets.forEach((m,i)=>{
+      const name=esc(m.name||("指标"+(i+1)));
+      const unit=m.unit?esc(m.unit):"";
+      const lim=[m.lo!==""&&m.lo!==undefined?"下限 "+esc(m.lo):"",m.hi!==""&&m.hi!==undefined?"上限 "+esc(m.hi):""].filter(Boolean).join(" · ");
+      h+=`<div class="metric-fig"><div class="metric-fig-head"><h4>${name}${unit?"（"+unit+"）":""}</h4>${lim?`<small>${lim}</small>`:""}<button class="btn btn-ghost" style="margin-left:auto" onclick="exportPNG('metricCanvas_m${i}','指标趋势图_${i+1}')">导出 PNG</button></div><div class="canvas-wrap"><canvas id="metricCanvas_m${i}"></canvas><div class="chart-tip" id="metricTip_m${i}"></div></div><div class="chart-legend" id="metricLegend_m${i}"></div></div>`;
+    });
+    area.innerHTML=h;
+    mets.forEach((_,i)=>drawMetricInto(i,"metricCanvas_m"+i,"metricTip_m"+i,"metricLegend_m"+i));
+  }
+  // 报告导出复用的隐藏单图画布：跟随原下拉当前选择
+  const sel=$("metricSelect");
+  const mi=Math.min(+(sel&&sel.value)||0,Math.max(0,mets.length-1));
+  drawMetricInto(mi,"metricCanvas","metricTip","metricLegend");
+}
+
+/* ---------- 溶出曲线图 ---------- */
+let DISS_GEO=null;
+// 生成某视图某组合的 series/xLabels/title（p 可为报告临时方案）
+// bi：byMedia 视图指定的批次索引（该视图一条曲线=一个介质，批次由 bi 决定）
+// 无数据的曲线会被过滤掉：series 为空即表示这张图没有任何回填数据，调用方据此不生成图
+function dissSeriesData(mode,pick,mi,p,bi){
+  p=p||ST;
+  const val=(b,t,m,d)=>numOrNull((p.diss[b]&&p.diss[b][t]&&p.diss[b][t][m])?p.diss[b][t][m][d]:"");
+  if(mode==="byMedia"){
+    const t=p.times[pick], bIdx=(bi===undefined?0:bi);
+    const series=p.dissMedia.map((m,mk)=>({
+      name:m,color:COLORS[mk%COLORS.length],
+      vals:p.dissTimes.map((_,di)=>dissAtOn(p,t,m)?val(bIdx,pick,mk,di):null)
+    })).filter(s=>s.vals.some(v=>v!==null));   // 去掉无数据的介质曲线
+    return {series,xLabels:p.dissTimes,title:`溶出介质对比（批次 ${esc(p.batches[bIdx]||"—")} · ${esc(t||"")}）`};
+  }
+  if(mode==="byTime"){
+    const t=p.times[pick],med=p.dissMedia[mi]||"";
+    const series=activeBatches(p).map(({b,bi})=>({
+      name:b,color:COLORS[bi%COLORS.length],
+      vals:p.dissTimes.map((_,di)=>dissAtOn(p,t,med)?val(bi,pick,mi,di):null)
+    })).filter(s=>s.vals.some(v=>v!==null));   // 去掉无数据的批次曲线
+    return {series,xLabels:p.dissTimes,title:`累积溶出度 (%) · ${esc(t||"")} · ${esc(med)}`};
+  }
+  // byBatch：固定介质 + 选中批次，每条线 = 一个考察时间点
+  const bIdx=(pick===undefined?0:pick), b=p.batches[bIdx],med=p.dissMedia[mi]||"";
+  const series=p.times.map((t,ti)=>({
+    name:"考察 "+t,color:COLORS[ti%COLORS.length],
+    vals:p.dissTimes.map((_,di)=>dissAtOn(p,t,med)?val(bIdx,ti,mi,di):null)
+  })).filter(s=>s.vals.some(v=>v!==null));   // 去掉无数据的时间点曲线
+  return {series,xLabels:p.dissTimes,title:`累积溶出度 (%) · ${esc(b||"—")} · ${esc(med)}`};
+}
+// 把一组曲线画到指定画布
+function drawDissInto(canvasId,tipId,legendId,d,xLabels,title){
+  const cv=$(canvasId); if(!cv)return;
+  const {ctx,w,h}=prepCanvas(cv);
+  const vals=d.flatMap(s=>s.vals);
+  const rng=niceRange(vals,[]);
+  const pad={l:56,r:18,t:22,b:46};
+  const {pw,ph}=drawFrame(ctx,w,h,pad,xLabels,rng.min,rng.max,title);
+  if(vals.every(v=>v===null)){
+    ctx.fillStyle="#64748b";ctx.font="13px Segoe UI, Microsoft YaHei";ctx.textAlign="center";
+    ctx.fillText("请在溶出数据回填表填入数据后查看曲线",w/2,h/2);
+  }
+  const g=drawSeries(ctx,d,xLabels,rng.min,rng.max,pad,pw,ph,DISS_HIDDEN);
+  const geo={...g,xLabels}; DISS_GEO=geo;
+  const tip=$(tipId),lg=$(legendId);
+  if(tip&&lg){renderLegend(lg,d,DISS_HIDDEN,"diss",geo,cv);attachHover(cv,tip,geo,d,DISS_HIDDEN);}
+}
+// ⑦溶出曲线图：三种视图全部列出，逐一成图（无视图/时点/介质下拉）
+function drawDissChart(){
+  const area=$("dissChartsArea"); if(!area)return;
+  if(!ST.dissTimes.length||!ST.dissMedia.length||!ST.times.length||!ST.batches.length){
+    area.innerHTML='<div class="empty">尚未设置溶出曲线方案或回填数据。</div>'; return;
+  }
+  normalizeDiss(ST);
+  const jobs=[];
+  // 视图一：按时间点对比批次（组合＝时间点 × 介质）
+  ST.times.forEach((t,ti)=>ST.dissMedia.forEach((m,mi)=>{
+    if(!dissAtOn(ST,t,m))return;
+    const d=dissSeriesData("byTime",ti,mi,ST);
+    if(!d.series.length)return;   // 无任何批次数据，不出图
+    jobs.push({key:"v0_"+ti+"_"+mi,head:`按时间点对比批次 · ${esc(t)} · ${esc(m)}`,d});
+  }));
+  // 视图二：按批次对比考察时间（组合＝批次 × 介质）
+  activeBatches(ST).forEach(({b,bi})=>ST.dissMedia.forEach((m,mi)=>{
+    const d=dissSeriesData("byBatch",bi,mi,ST);
+    if(!d.series.length)return;   // 该批次该介质无数据，不出图
+    jobs.push({key:"v1_"+bi+"_"+mi,head:`按批次对比考察时间 · ${esc(b)} · ${esc(m)}`,d});
+  }));
+  // 视图三：按介质对比（组合＝时间点 × 批次）
+  ST.times.forEach((t,ti)=>{
+    if(!ST.dissMedia.some(m=>dissAtOn(ST,t,m)))return;
+    activeBatches(ST).forEach(({b,bi})=>{
+      const d=dissSeriesData("byMedia",ti,0,ST,bi);   // 取当前批次的介质数据
+      if(!d.series.length)return;   // 该批次该时间点无数据，不出图
+      jobs.push({key:"v2_"+ti+"_"+bi,head:`按介质对比 · ${esc(t)} · ${esc(b)}`,d});
+    });
+  });
+  if(!jobs.length){ area.innerHTML='<div class="empty">当前时点×介质均未选检，或尚未在⑥溶出数据回填表填入数据，故无曲线可绘。</div>'; return; }
+  let h="";
+  jobs.forEach(j=>{
+    h+=`<div class="metric-fig"><div class="metric-fig-head"><h4>${j.head}</h4><button class="btn btn-ghost" style="margin-left:auto" onclick="exportPNG('dissCanvas_${j.key}','溶出曲线图_${j.key}')">导出 PNG</button></div><div class="canvas-wrap"><canvas id="dissCanvas_${j.key}"></canvas><div class="chart-tip" id="dissTip_${j.key}"></div></div><div class="chart-legend" id="dissLegend_${j.key}"></div></div>`;
+  });
+  area.innerHTML=h;
+  jobs.forEach(j=>drawDissInto("dissCanvas_"+j.key,"dissTip_"+j.key,"dissLegend_"+j.key,j.d.series,j.d.xLabels,j.d.title));
+  // 报告导出复用的隐藏单图画布：跟随隐藏下拉当前选择
+  const mode=$("dissView").value,pick=+$("dissPick").value||0,mi=+$("dissMediaPick").value||0;
+  const hd=dissSeriesData(mode,pick,mi,ST);
+  drawDissInto("dissCanvas","dissTip","dissLegend",hd.series,hd.xLabels,hd.title);
+}
+
+/* ---------- 导出 ---------- */
+function exportPNG(canvasId,name){
+  const c=$(canvasId);
+  if(!c||!c.width){alert("请先绘制图表");return;}
+  const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=name+".png";a.click();
+}
+function exportCSV(){
+  syncCurPlan();
+  if(!DATA_GENERATED || !PLANS.some(p=>GEN_IDS.has(p.id)&&p.times.length&&p.metrics.length)){alert("请先生成数据回填表");return;}
+  const lines=[];
+  PLANS.filter(p=>GEN_IDS.has(p.id)).forEach((p,pi)=>{
+    lines.push([`方案${pi+1}`,p.name||"未命名","考察大类",typeGroup(p.type),"考察类型",TYPE_LABEL[p.type]||"自定义","温度",p.temp,"湿度%RH",p.rh,"条件描述",formatCond(p)]);
+    lines.push([]);
+    const head=["批次","考察时间"];
+    p.metrics.forEach(m=>head.push(m.name+(m.unit?"("+m.unit+")":"")));
+    lines.push(head);
+    activeBatches(p).forEach(({b,bi})=>p.times.forEach((t,ti)=>{
+      const row=[b,t];
+      p.metrics.forEach((_,mi)=>row.push(p.data[bi]&&p.data[bi][ti]?p.data[bi][ti][mi]:""));
+      lines.push(row);
+    }));
+    if(p.dissTimes.length&&(p.dissMedia||[]).length){
+      lines.push([]);
+      lines.push(["溶出曲线数据","批次","考察时间","溶出介质",...p.dissTimes.map(t=>t+"min")]);
+      p.dissMedia.forEach((med,mi)=>activeBatches(p).forEach(({b,bi})=>p.times.forEach((t,ti)=>{
+        const cell=p.diss[bi]&&p.diss[bi][ti]&&p.diss[bi][ti][mi]?p.diss[bi][ti][mi]:{};
+        const row=["",b,t,med,...p.dissTimes.map((_,di)=>cell[di]||"")];
+        lines.push(row);
+      })));
+    }
+    lines.push([]);lines.push([]);
+  });
+  const csv="\ufeff"+lines.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  triggerDownload(blob,`稳定性考察数据_${PLANS.filter(p=>GEN_IDS.has(p.id)).length}个方案_${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+/* ---------- 稳定性报告 ---------- */
+function reportCSS(){
+  return `
+  body,#reportBody{font-family:"Segoe UI","Microsoft YaHei",sans-serif;color:#1f2d3d;font-size:13px;line-height:1.6;background:#fff}
+  body{padding:28px 34px;max-width:1100px;margin:0 auto}
+  #reportBody{padding:26px 30px}
+  h1{font-size:22px;color:#0f766e;margin:0 0 4px;text-align:center}
+  .subtitle{text-align:center;color:#64748b;font-size:12px;margin-bottom:22px}
+  h2{font-size:15px;color:#0f766e;border-bottom:2px solid #e6f4f1;padding-bottom:6px;margin:24px 0 10px}
+  h3{font-size:13px;color:#0e7490;margin:16px 0 7px;font-weight:700}
+  h4{font-size:12px;color:#0e7490;margin:10px 0 4px;font-weight:700}
+  .plansep{page-break-before:always}
+  table{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:10px}
+  th,td{border:1px solid #dbe3ea;padding:6px 9px;text-align:center}
+  th{background:#f1f5f9;font-weight:700}
+  td.lab{background:#f8fafc;text-align:left;font-weight:600;color:#0e7490}
+  .kv{width:100%;font-size:12.5px}
+  .kv td{border:1px solid #dbe3ea;padding:7px 10px}
+  .kv td.k{background:#f1f5f9;font-weight:700;width:16%;color:#334155}
+  .over{color:#dc2626;font-weight:700;background:#fef2f2}
+  .sig{color:#b45309;font-weight:700;background:#fff7ed}
+  .fig{text-align:center;margin:10px 0 18px}
+  .fig img{max-width:100%;border:1px solid #e2e8f0;border-radius:8px}
+  .fig .cap{font-size:11px;color:#64748b;margin-top:5px}
+  .eval{background:#fbfdfe;border:1px solid #dbe3ea;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.8}
+  .ai-box{background:#f5f3ff;border:1px solid #ddd6fe;border-left:3px solid #7c3aed;border-radius:8px;padding:10px 14px;font-size:12px;line-height:1.9;color:#4c1d95;flex:1 1 320px;min-width:0}
+  .badge{display:inline-block;padding:1px 8px;border-radius:8px;font-weight:700;font-size:11px;margin-right:6px}
+  .badge.red{background:#fee2e2;color:#dc2626}.badge.orange{background:#fff7ed;color:#b45309}.badge.green{background:#ecfdf5;color:#059669}
+  .note{background:#fffbeb;border-left:3px solid #f59e0b;padding:10px 14px;font-size:11.5px;color:#78350f;line-height:1.7;margin-top:22px}
+  .foot{margin-top:26px;text-align:center;color:#94a3b8;font-size:11px;border-top:1px solid #e2e8f0;padding-top:12px}
+  @media print{body{padding:0}.report-bar{display:none}h2{page-break-after:avoid}.fig{page-break-inside:avoid}table{page-break-inside:auto}tr{page-break-inside:avoid}}
+  `;
+}
+// 纯函数：给定方案，返回评价行数组 [{tag,cls,msg}] 与客观汇总行
+function evalForPlan(p){
+  const lines=[],sum=[];
+  p.metrics.forEach((m,mi)=>{
+    let over=0,sig=0,filled=0,maxDev=0;
+    let base=null;
+    const abs=activeBatches(p);
+    if(m.type==="含量"||m.type==="有关物质"||m.type==="水分"){
+      outer: for(const {bi:b} of abs)for(let t=0;t<p.times.length;t++){
+        if(!isTested(p,t,mi))continue;
+        const v=numOrNull(p.data[b][t][mi]);
+        if(v!==null){base=v;break outer;}
+      }
+    }
+    abs.forEach(({bi:b})=>p.times.forEach((_,t)=>{
+      if(!isTested(p,t,mi))return;
+      const v=numOrNull(p.data[b][t][mi]);
+      if(v===null)return;filled++;
+      if(m.lo!==""&&v<parseFloat(m.lo))over++;
+      if(m.hi!==""&&v>parseFloat(m.hi))over++;
+      if(m.type==="含量"&&base!==null&&base!==0){
+        const dev=Math.abs(v-base)/Math.abs(base)*100;
+        if(dev>=5)sig++;if(dev>maxDev)maxDev=dev;
+      }
+    }));
+    if(!filled)return;
+    let cls="green",msg=`${esc(m.name||"指标")}：${filled} 个数据点`;
+    if(m.hi!==""||m.lo!=="")msg+=`，规格 [${m.lo===""?"—":m.lo}, ${m.hi===""?"—":m.hi}]${m.unit?esc(m.unit):""}`;
+    if(over>0){cls="red";msg+=`；<b>${over} 点超规格限</b>`;}
+    else if(sig>0){cls="orange";msg+=`；<b>${sig} 点含量较基线变化 ≥5%</b>（最大 ${maxDev.toFixed(1)}%），达 ICH Q1 草案显著变化阈值`;}
+    else if(m.type==="含量"&&base!==null)msg+=`；含量最大偏离基线 ${maxDev.toFixed(1)}%`;
+    const tag={red:"超限",orange:"关注",green:"数据已填"}[cls];
+    lines.push(`<span class="badge ${cls}">${tag}</span>${msg}`);
+    sum.push({name:m.name||"指标",over,sig,filled,maxDev});
+  });
+  const total=countTestedSlots(p);
+  const filledPts=sum.reduce((s,x)=>s+x.filled,0);
+  const overM=sum.filter(x=>x.over>0),sigM=sum.filter(x=>x.sig>0);
+  const auto=[];
+  auto.push(`考察覆盖：${activeBatches(p).length} 批 × ${p.times.length} 时间点 × ${p.metrics.length} 指标，按"时点检测"矩阵共 ${total} 个应检数据位，已回填 ${filledPts} 个（${total?Math.round(filledPts/total*100):0}%）。`);
+  auto.push(overM.length?`超规格限：${overM.map(x=>`${esc(x.name)}（${x.over} 点）`).join("、")}。`:`超规格限：已回填数据点中未发现超限。`);
+  auto.push(sigM.length?`含量较基线变化 ≥5%：${sigM.map(x=>`${esc(x.name)}（${x.sig} 点，最大 ${x.maxDev.toFixed(1)}%）`).join("、")}。`:`含量较基线变化 ≥5%：未检出。`);
+  const hasDiss=dissHasData(p), nMedia=(p.dissMedia||[]).length;
+  auto.push(hasDiss?`溶出数据：已设置 ${nMedia} 种介质 × ${p.dissTimes.length} 个取样点并回填数据，详见溶出曲线。`:`溶出数据：${p.dissTimes.length?"已设置"+(nMedia?" "+nMedia+" 种介质 × ":" ")+p.dissTimes.length+" 个取样点但尚未回填数据":"未设置取样点"}。`);
+  return {lines,auto};
+}
+
+// 补齐方案的数据结构（保留已有值），供报告/绘图安全访问
+function ensurePlanData(p){
+  p.data=p.data||{};p.diss=p.diss||{};
+  if(!p.dissMedia||!p.dissMedia.length)p.dissMedia=["水"];
+  p.batches.forEach((_,b)=>{
+    p.data[b]=p.data[b]||{};
+    p.diss[b]=p.diss[b]||{};
+    p.times.forEach((_,t)=>{
+      p.data[b][t]=p.data[b][t]||{};
+      p.diss[b][t]=p.diss[b][t]||{};
+      p.metrics.forEach((_,m)=>{ if(p.data[b][t][m]===undefined)p.data[b][t][m]=""; });
+      (p.dissMedia||[]).forEach((_,m)=>{
+        p.diss[b][t][m]=p.diss[b][t][m]||{};
+        p.dissTimes.forEach((_,d)=>{ if(p.diss[b][t][m][d]===undefined)p.diss[b][t][m][d]=""; });
+      });
+    });
+  });
+}
+
+// 临时切换 ST 到指定方案，抓取该方案全部指标趋势图与溶出三视图图片（用于⑦变化曲线）
+function captureAllCharts(p){
+  ensurePlanData(p);
+  const prev=ST; ST=p;
+  const metricFigs=[];
+  $("metricSelect").innerHTML=p.metrics.map((m,i)=>`<option value="${i}">${esc(m.name||"指标"+(i+1))}</option>`).join("");
+  p.metrics.forEach((m,i)=>{
+    drawMetricInto(i,"metricCanvas","metricTip","metricLegend");
+    metricFigs.push({name:m.name||("指标"+(i+1)),unit:m.unit||"",img:$("metricCanvas").toDataURL("image/png")});
+  });
+  const dissFigs=[];
+  if(p.dissTimes.length&&(p.dissMedia||[]).length){
+    normalizeDiss(p);
+    // 视图一：按时间点对比批次（时间点 × 介质）
+    p.times.forEach((t,ti)=>p.dissMedia.forEach((m,mi)=>{
+      if(!dissAtOn(p,t,m))return;
+      const d=dissSeriesData("byTime",ti,mi,p);
+      if(!d.series.length)return;   // 无数据不出图
+      drawDissInto("dissCanvas","dissTip","dissLegend",d.series,d.xLabels,d.title);
+      dissFigs.push({head:`按时间点对比批次 · ${esc(t)} · ${esc(m)}`,img:$("dissCanvas").toDataURL("image/png")});
+    }));
+    // 视图二：按批次对比考察时间（批次 × 介质）
+    activeBatches(p).forEach(({b,bi})=>p.dissMedia.forEach((m,mi)=>{
+      const d=dissSeriesData("byBatch",bi,mi,p);
+      if(!d.series.length)return;   // 无数据不出图
+      drawDissInto("dissCanvas","dissTip","dissLegend",d.series,d.xLabels,d.title);
+      dissFigs.push({head:`按批次对比考察时间 · ${esc(b)} · ${esc(m)}`,img:$("dissCanvas").toDataURL("image/png")});
+    }));
+    // 视图三：按介质对比（时间点 × 批次）
+    p.times.forEach((t,ti)=>{
+      if(!p.dissMedia.some(m=>dissAtOn(p,t,m)))return;
+      activeBatches(p).forEach(({b,bi})=>{
+        const d=dissSeriesData("byMedia",ti,0,p,bi);   // 取当前批次的介质数据
+        if(!d.series.length)return;   // 无数据不出图
+        drawDissInto("dissCanvas","dissTip","dissLegend",d.series,d.xLabels,d.title);
+        dissFigs.push({head:`按介质对比 · ${esc(t)} · ${esc(b)}`,img:$("dissCanvas").toDataURL("image/png")});
+      });
+    });
+  }
+  ST=prev;
+  return {metricFigs,dissFigs};
+}
+
+// ---------- 报告八部分：与工具①~⑧一一对应，只呈现本次已生成方案 ----------
+function reportPlanHead(p,i){ return `<h3>方案${i+1}：${esc(p.name||"未命名方案")}（${esc(typeGroup(p.type))} · ${esc(TYPE_LABEL[p.type]||"自定义")}）</h3>`; }
+
+// 一、生成的考察方案
+function reportPlanListHTML(ps){
+  let h=`<h2>一、生成的考察方案</h2><table><thead><tr><th>序号</th><th>考察大类</th><th>方案名称</th><th>考察条件</th><th>批次</th><th>考察时间点</th><th>指标数</th><th>溶出曲线</th></tr></thead><tbody>`;
+  ps.forEach((p,i)=>{
+    h+=`<tr><td>${i+1}</td><td class="lab">${esc(typeGroup(p.type))}</td><td>${esc(p.name||"未命名")}</td><td>${esc(formatCond(p)||"未填")}</td><td>${p.batches.length}</td><td>${p.times.map(t=>esc(t)).join("、")}</td><td>${p.metrics.length}</td><td>${p.dissOn?"已启用":"未启用"}</td></tr>`;
+  });
+  h+=`</tbody></table><div style="font-size:11px;color:#64748b;margin:2px 0 0">同一因素的多个水平若均纳入本次考察，则各占一行、并列呈现，各自独立回填数据、独立成节分析。中间条件（30℃/65%RH）在长期选 25℃/60%RH 且加速出现显著变化时启用，与加速分属不同考察类型。</div>`;
+  return h;
+}
+
+// 二、溶出曲线设置
+function reportDissSetupHTML(ps){
+  let h=`<h2>二、溶出曲线设置</h2>`;
+  ps.forEach((p,i)=>{
+    curveOf(p); refreshDissDerived(p);
+    if(!p.dissOn)return;   // 未启用溶出曲线的方案不输出任何内容
+    h+=reportPlanHead(p,i);
+    const media=(p.dissMedia||[]).slice();
+    if(!media.length){ h+=`<div style="color:#94a3b8;font-size:12px">已启用，但尚未勾选溶出介质与取样点。</div>`; return; }
+    h+=`<table><thead><tr><th>溶出介质</th><th>取样点（min）</th></tr></thead><tbody>`;
+    media.forEach(m=>{ const pts=p.dissCurve[m]||[]; h+=`<tr><td class="lab">${esc(m)}</td><td>${pts.length?pts.map(x=>esc(x)).join("、"):"未设取样点"}</td></tr>`; });
+    h+=`</tbody></table>`;
+    h+=`<h4>时点 × 介质选检</h4><table><thead><tr><th>考察时间</th>${media.map(m=>`<th>${esc(m)}</th>`).join("")}</tr></thead><tbody>`;
+    p.times.forEach(t=>{
+      h+=`<tr><td class="lab">${esc(t)}</td>`;
+      media.forEach(m=>{ h+=`<td>${dissAtOn(p,t,m)?"✓":"—"}</td>`; });
+      h+=`</tr>`;
+    });
+    h+=`</tbody></table>`;
+  });
+  return h;
+}
+
+// 三、考察指标和考察批次
+function reportConfigHTML(ps){
+  let h=`<h2>三、考察指标和考察批次</h2>`;
+  ps.forEach((p,i)=>{
+    h+=reportPlanHead(p,i);
+    h+=`<table class="kv"><tr><td class="k">批次数</td><td>${activeBatches(p).length} 批：${activeBatches(p).map(x=>esc(x.b)).join("、")}</td><td class="k">考察时间点</td><td>${p.times.map(t=>esc(t)).join("、")}</td></tr><tr><td class="k">时点检测</td><td colspan="3">${esc(matrixBrief(p))}</td></tr></table>`;
+    h+=`<table><thead><tr><th>考察指标</th><th>单位</th><th>下限</th><th>上限</th><th>类型</th></tr></thead><tbody>`;
+    p.metrics.forEach(m=>{ h+=`<tr><td>${esc(m.name||"—")}</td><td>${esc(m.unit||"—")}</td><td>${m.lo!==""?esc(m.lo):"—"}</td><td>${m.hi!==""?esc(m.hi):"—"}</td><td>${esc(m.type)}</td></tr>`; });
+    h+=`</tbody></table>`;
+  });
+  return h;
+}
+
+// 四、指标数据回填表
+function reportDataTableHTML(ps){
+  let h=`<h2>四、指标数据回填表</h2>`;
+  ps.forEach((p,i)=>{
+    h+=reportPlanHead(p,i);
+    h+=`<table><thead><tr><th>批次</th><th>考察时间</th>`;
+    p.metrics.forEach(m=>{
+      const lim=[m.lo!==""?"≥"+esc(m.lo):"",m.hi!==""?"≤"+esc(m.hi):""].filter(Boolean).join(" ");
+      h+=`<th>${esc(m.name||"—")}${m.unit?`<br><span style="color:#64748b;font-weight:400">${esc(m.unit)}</span>`:""}${lim?`<br><span style="color:#64748b;font-weight:400">${lim}</span>`:""}</th>`;
+    });
+    h+=`</tr></thead><tbody>`;
+    activeBatches(p).forEach(({b,bi})=>p.times.forEach((t,ti)=>{
+      h+=`<tr><td class="lab">${esc(b)}</td><td>${esc(t)}</td>`;
+      p.metrics.forEach((m,mi)=>{
+        if(!isTested(p,ti,mi)){ h+=`<td style="color:#94a3b8;background:#f8fafc" title="该时间点未勾选检测此指标">—</td>`; return; }
+        const raw=(p.data[bi]&&p.data[bi][ti])?p.data[bi][ti][mi]:"";
+        const base=(m.type==="含量"||m.type==="有关物质"||m.type==="水分")?baseOf(p,mi):null;
+        const st=metricState(m,raw,base);
+        const cls=st==="over"?' class="over"':(st==="sig"?' class="sig"':"");
+        h+=`<td${cls}>${esc(raw)||"—"}</td>`;
+      });
+      h+=`</tr>`;
+    }));
+    h+=`</tbody></table>`;
+  });
+  h+=`<div style="font-size:11px;color:#64748b;margin:2px 0 0"><span style="color:#dc2626;font-weight:700">红底</span>＝超规格限；<span style="color:#b45309;font-weight:700">橙底</span>＝含量较基线变化≥5%</div>`;
+  return h;
+}
+
+// 五、多条件并列表（影响因素 / 正式稳定性分组，按指标分表，数据来自④）
+function reportCrossHTML(ps){
+  let h=`<h2>五、多条件并列表</h2>`;
+  const groups=[
+    {title:"影响因素试验（开发性考察 · 多为天／次）",plans:ps.filter(p=>INFLUENCE_TYPES.has(p.type))},
+    {title:"正式稳定性及其他（加速／中间条件／长期 · 多为月）",plans:ps.filter(p=>!INFLUENCE_TYPES.has(p.type))}
+  ].filter(g=>g.plans.length);
+  if(!groups.length) return h+`<div style="color:#94a3b8;font-size:12px">暂无可并列考察的方案。</div>`;
+  groups.forEach(g=>{
+    const names=crossMetricNames(g.plans);
+    if(!names.length)return;
+    h+=`<h3>${esc(g.title)}（共 ${g.plans.length} 套条件）</h3>`;
+    const batches=[],tkMap=new Map();
+    g.plans.forEach(p=>{
+      activeBatches(p).forEach(({b})=>{ if(batches.indexOf(b)<0)batches.push(b); });
+      p.times.forEach(t=>{
+        const k=crossTimeKey(t);
+        if(!tkMap.has(k))tkMap.set(k,{key:k,raws:[],first:t});
+        const e=tkMap.get(k); if(e.raws.indexOf(t)<0)e.raws.push(t);
+      });
+    });
+    const timeRows=[...tkMap.values()].sort((a,b)=>crossTimeSort(a.first,b.first));
+    names.forEach(name=>{
+      const def=g.plans.map(p=>p.metrics.find(m=>(m.name||"指标")===name)).find(Boolean)||{};
+      const bits=[];
+      if(def.unit)bits.push(esc(def.unit));
+      if(def.lo!==""&&def.lo!==undefined)bits.push("≥"+esc(def.lo));
+      if(def.hi!==""&&def.hi!==undefined)bits.push("≤"+esc(def.hi));
+      h+=`<h4>${esc(name)}${bits.length?` <span style="font-weight:400;color:#64748b">${bits.join(" · ")}</span>`:""}</h4>`;
+      h+=`<table><thead><tr><th>批号</th><th>考察时间</th>${g.plans.map(p=>`<th>${esc(p.name||"方案")}<br><small>${esc(formatCond(p)||TYPE_LABEL[p.type]||"")}</small></th>`).join("")}</tr></thead><tbody>`;
+      batches.forEach(bLabel=>timeRows.forEach(row=>{
+        const label=crossTimeLabel(row.key,row.raws);
+        h+=`<tr><td class="lab">${esc(bLabel)}</td><td>${esc(label)}</td>`;
+        g.plans.forEach(p=>{
+          const bi=p.batches.findIndex(b=>String(b||"").trim()!==""&&b===bLabel);
+          const ti=p.times.findIndex(tt=>crossTimeKey(tt)===row.key);
+          const mi=p.metrics.findIndex(m=>(m.name||"指标")===name);
+          if(bi<0||ti<0||mi<0||!isTested(p,ti,mi)){ h+=`<td style="color:#94a3b8;background:#f8fafc">—</td>`; return; }
+          const raw=(p.data[bi]&&p.data[bi][ti])?p.data[bi][ti][mi]:"";
+          const m=p.metrics[mi], base=(m.type==="含量")?baseValueOf(p,mi):null;
+          const st=metricState(m,raw,base);
+          const cls=st==="over"?' class="over"':(st==="sig"?' class="sig"':"");
+          h+=`<td${cls}>${raw!==""?esc(raw):"—"}</td>`;
+        });
+        h+=`</tr>`;
+      }));
+      h+=`</tbody></table>`;
+    });
+  });
+  return h;
+}
+
+// 六、溶出曲线数据回填表（与②溶出设置一一对应，仅已启用方案）
+function reportDissDataHTML(ps){
+  let h=`<h2>六、溶出曲线数据回填表</h2>`;
+  const plans=ps.filter(p=>p.dissOn);
+  if(!plans.length) return h;   // 未启用溶出曲线时本节留空
+  plans.forEach((p,i)=>{
+    curveOf(p); refreshDissDerived(p); normalizeDiss(p);
+    h+=reportPlanHead(p,i);
+    if(!p.times.length||!p.batches.length){ h+=`<div style="color:#94a3b8;font-size:12px">请先设置该方案的批次与考察时间点。</div>`; return; }
+    (p.dissMedia||[]).forEach((med,mi)=>{
+      const pts=(p.dissCurve[med]||[]).slice();
+      h+=`<h4>溶出介质：${esc(med)}</h4>`;
+      h+=`<table><thead><tr><th>批次</th><th>考察时间</th>${pts.length?pts.map(pt=>`<th>${esc(pt)}<br><span style="font-weight:400;color:#64748b">min</span></th>`).join(""):'<th>未设取样点</th>'}</tr></thead><tbody>`;
+      activeBatches(p).forEach(({b,bi})=>p.times.forEach((t,ti)=>{
+        h+=`<tr><td class="lab">${esc(b)}</td><td>${esc(t)}</td>`;
+        if(!pts.length){ h+=`<td style="color:#94a3b8;background:#f8fafc">—</td>`; }
+        else pts.forEach(pt=>{
+          const di=p.dissTimes.indexOf(pt);
+          const on=dissAtOn(p,t,med)&&di>=0;
+          const cell=(p.diss[bi]&&p.diss[bi][ti]&&p.diss[bi][ti][mi])?p.diss[bi][ti][mi]:{};
+          h+=`<td>${on?(esc(cell[di]||"")||"—"):'<span style="color:#94a3b8;background:#f8fafc">—</span>'}</td>`;
+        });
+        h+=`</tr>`;
+      }));
+      h+=`</tbody></table>`;
+    });
+  });
+  return h;
+}
+
+// 七、变化曲线（含溶出曲线图）
+function reportChartsHTML(ps,chartsMap){
+  let h=`<h2>七、变化曲线（含溶出曲线图）</h2>`;
+  ps.forEach((p,i)=>{
+    const ch=chartsMap.get(p.id)||{metricFigs:[],dissFigs:[]};
+    h+=reportPlanHead(p,i);
+    h+=`<h4>指标趋势图（每个指标一张，每条曲线为一个批次，虚线为规格限）</h4>`;
+    if(!ch.metricFigs.length) h+=`<div style="color:#94a3b8;font-size:12px">暂无指标数据。</div>`;
+    ch.metricFigs.forEach(f=>{
+      h+=`<div style="font-size:12px;color:#334155;margin:6px 0 2px">${esc(f.name)}${f.unit?"（"+esc(f.unit)+"）":""}</div><div class="fig"><img src="${f.img}"></div>`;
+    });
+    if(ch.dissFigs.length){
+      h+=`<h4>溶出曲线图（三种视图全部列出）</h4>`;
+      ch.dissFigs.forEach(f=>{
+        h+=`<div style="font-size:12px;color:#334155;margin:6px 0 2px">${f.head}</div><div class="fig"><img src="${f.img}"></div>`;
+      });
+    }
+  });
+  return h;
+}
+
+// AI 数据趋势判断：基于④回填值做客观趋势分析，不下稳定性结论
+function aiTrendHTML(p){
+  const lines=[];
+  const idxs=p.times.map((t,i)=>i).sort((a,b)=>crossTimeSort(p.times[a],p.times[b]));
+  const trendWord=v=>v>0.2?"上升":v<-0.2?"下降":"基本平稳";
+  p.metrics.forEach((m,mi)=>{
+    const pts=[];
+    idxs.forEach(ti=>{
+      let sum=0,n=0;
+      activeBatches(p).forEach(({bi})=>{
+        if(!isTested(p,ti,mi))return;
+        const v=numOrNull(p.data[bi]&&p.data[bi][ti]?p.data[bi][ti][mi]:"");
+        if(v!==null){sum+=v;n++;}
+      });
+      if(n)pts.push({t:p.times[ti],v:sum/n});
+    });
+    if(pts.length<2){lines.push(`<b>${esc(m.name||"指标")}</b>：有效数据点不足 2 个，暂不判断趋势。`);return;}
+    const first=pts[0].v,last=pts[pts.length-1].v,abs=last-first,pct=first!==0?abs/Math.abs(first)*100:0;
+    const mx=pts.reduce((s,x)=>s+x.v,0)/pts.length;
+    const sx=pts.reduce((s,_,i)=>s+(i-(pts.length-1)/2)**2,0);
+    const slope=sx?pts.reduce((s,x,i)=>s+(i-(pts.length-1)/2)*(x.v-mx),0)/sx:0;
+    let dir=pct>0.5?"上升":pct<-0.5?"下降":"基本平稳";
+    if(dir==="基本平稳"){
+      const span=slope*(pts.length-1), rel=mx!==0?span/Math.abs(mx)*100:0;
+      if(rel>1)dir="上升"; else if(rel<-1)dir="下降";
+    }
+    const unit=m.unit?esc(m.unit):"";
+    let txt=`<b>${esc(m.name||"指标")}</b>：${esc(pts[0].t)} → ${esc(pts[pts.length-1].t)}，批均值 ${first.toFixed(2)}${unit} → ${last.toFixed(2)}${unit}（${abs>=0?"+":""}${abs.toFixed(2)}${unit}，相对 ${pct>=0?"+":""}${pct.toFixed(1)}%），趋势<b>${dir}</b>`;
+    if(m.type==="含量"&&Math.abs(pct)>=5)txt+=`，达到 ICH Q1 草案 5% 显著变化阈值`;
+    if(m.lo!==""&&last<parseFloat(m.lo))txt+=`，末点低于下限 ${esc(m.lo)}`;
+    else if(m.hi!==""&&last>parseFloat(m.hi))txt+=`，末点高于上限 ${esc(m.hi)}`;
+    else if(m.hi!==""&&last>parseFloat(m.hi)*0.95)txt+=`，末点接近上限（≥95% 限度）`;
+    else if(m.lo!==""&&last<parseFloat(m.lo)*1.05)txt+=`，末点接近下限（≤105% 限度）`;
+    lines.push(txt+"。");
+  });
+  if(dissHasData(p)){
+    const med=(p.dissMedia||[])[0], lastPt=p.dissTimes[p.dissTimes.length-1];
+    if(med&&lastPt!==undefined){
+      const di=p.dissTimes.indexOf(lastPt);
+      const vals=idxs.map(ti=>{
+        let s=0,n=0;
+        activeBatches(p).forEach(({bi})=>{const v=numOrNull(p.diss[bi]&&p.diss[bi][ti]&&p.diss[bi][ti][0]?p.diss[bi][ti][0][di]:"");if(v!==null){s+=v;n++;}});
+        return n?s/n:null;
+      }).filter(v=>v!==null);
+      if(vals.length>=2){
+        const a=vals[0],b=vals[vals.length-1];
+        lines.push(`<b>溶出曲线</b>：介质 ${esc(med)} 末取样点 ${esc(lastPt)}min 的批均值 ${a.toFixed(1)}% → ${b.toFixed(1)}%（${b-a>=0?"+":""}${(b-a).toFixed(1)} 个百分点），溶出水平随考察时间<b>${trendWord(b-a)}</b>。`);
+      }
+    }
+  }
+  const over=p.metrics.filter(m=>m.lo!==""||m.hi!=="").length;
+  lines.push(`综合趋势：${lines.length>1?"各指标变化方向见上，":""}${over?"有限度指标请以末点与规格限比对为准；":""}本判断仅为回填数据的趋势描述，<b>不构成稳定性结论或有效期判断</b>。`);
+  return `<div class="ai-box"><b style="color:#6d28d9">AI 数据趋势判断（自动分析 · 仅供参考）</b><br>${lines.join("<br>")}</div>`;
+}
+function aiAndSummaryRow(p,ev){
+  return `<div style="display:flex;gap:12px;align-items:stretch;margin-bottom:10px">
+    <div style="flex:1 1 320px;min-width:0;font-size:12px;color:#334155;line-height:1.85;border:1px solid #dbe3ea;border-radius:8px;padding:10px 14px;background:#f8fafc"><b style="color:#0f766e">客观数据汇总（工具自动整理，非结论）</b><br>${ev.auto.join("<br>")}</div>
+    ${aiTrendHTML(p)}
+  </div>`;
+}
+
+// 八、稳定性结论
+function reportConclusionHTML(ps,ts){
+  let h=`<h2>八、稳定性结论</h2>`;
+  ps.forEach((p,i)=>{
+    const ev=evalForPlan(p);
+    h+=reportPlanHead(p,i);
+    h+=aiAndSummaryRow(p,ev);
+    const manual=(p.conclusion||"").trim();
+    h+=`<div style="font-size:12.5px;color:#1f2d3d;line-height:1.95;border:1px solid #fcd34d;border-left:3px solid #f59e0b;border-radius:8px;padding:12px 14px;background:#fffdf8;min-height:64px"><b style="color:#b45309">综合判断（研发人员填写）</b><br>${manual?esc(manual).replace(/\n/g,"<br>"):'<span style="color:#94a3b8">（未填写综合判断）</span>'}</div>`;
+  });
+  h+=`<h3>来源与边界声明</h3><div class="note">
+    1. 本报告由「药物制剂小试研究 · 稳定性研究工作台」自动生成，数据由使用者录入，工具不核验数据来源真实性。<br>
+    2. 考察条件、时间点、规格限度均依据使用者填写，须按品种、药典与 <b>ICH Q1 生效版本</b>核实；工具预设值仅为示例。<br>
+    3. 显著变化判定参考 ICH Q1 草案（化学药：含量较初始值变化 5%、降解产物超标准、溶出度不符合质量标准、pH 超标准、半渗透性容器水分损失达初始值 5%），正式判定以法规生效版本为准。<br>
+    4. 本报告为小试阶段数据整理与趋势可视化，<b>不构成稳定性结论、有效期结论或注册申报资料</b>；有效期外推与统计评价须按 ICH Q1 在统计软件中完成。<br>
+    5. 生成时间：${ts} · 工具纯本地运行，数据未上传。
+  </div>`;
+  return h;
+}
+function chineseNum(i){
+  const c=["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五"];
+  return c[i]||String(i+1);
+}
+function baseOf(p,mi){
+  for(let b=0;b<p.batches.length;b++)for(let t=0;t<p.times.length;t++){
+    if(!isTested(p,t,mi))continue;
+    const v=numOrNull(p.data[b]&&p.data[b][t]?p.data[b][t][mi]:"");
+    if(v!==null)return v;
+  }
+  return null;
+}
+
+function buildReportHTML(){
+  syncCurPlan();
+  const reportPlans=PLANS.filter(p=>GEN_IDS.has(p.id));  // 只报告本次已生成/考察的方案，与②同源
+  const ts=new Date().toLocaleString("zh-CN",{hour12:false});
+  let h=`<h1>小试稳定性研究报告</h1><div class="subtitle">药物制剂小试研究 · 共 ${reportPlans.length} 个考察方案 · 生成时间 ${ts} · 数据来源：稳定性研究工作台（本地录入）</div>`;
+
+  reportPlans.forEach(p=>ensurePlanData(p));
+
+  // ⑦图表先抓取：captureAllCharts 会临时切换 ST，完成后恢复
+  const chartsMap=new Map();
+  reportPlans.forEach(p=>chartsMap.set(p.id,captureAllCharts(p)));
+
+  // 恢复当前方案编辑区（隐藏下拉被 captureAllCharts 改写，需重建）
+  ST=PLANS[CUR];
+  renderMetricSelect();
+  drawMetricChart();drawDissChart();renderEval();
+
+  // 八部分按工具①~⑧顺序组织，来源声明作为第八部分小节
+  h+=reportPlanListHTML(reportPlans);
+  h+=reportDissSetupHTML(reportPlans);
+  h+=reportConfigHTML(reportPlans);
+  h+=reportDataTableHTML(reportPlans);
+  h+=reportCrossHTML(reportPlans);
+  h+=reportDissDataHTML(reportPlans);
+  h+=reportChartsHTML(reportPlans,chartsMap);
+  h+=reportConclusionHTML(reportPlans,ts);
+  return h;
+}
+
+function openReport(){
+  const reportPlans=PLANS.filter(p=>GEN_IDS.has(p.id));
+  if(!DATA_GENERATED || !reportPlans.some(p=>p.times.length&&p.metrics.length)){alert("请先生成数据回填表");return;}
+  $("reportBody").innerHTML=`<style>${reportCSS()}</style>`+buildReportHTML();
+  const nt=$("reportNotice"); if(nt){ nt.style.display="none"; nt.innerHTML=""; }
+  $("reportModal").style.display="flex";
+}
+function closeReport(){ $("reportModal").style.display="none"; }
+function printReport(){ window.print(); }
+// 通用下载：a 必须挂到 DOM 后再 click，且不能立刻 revoke，兼容内嵌浏览器/预览面板
+function triggerDownload(blob,filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download=filename; a.style.display="none";
+  (document.body||document.documentElement).appendChild(a);
+  try{ a.click(); }catch(e){}
+  setTimeout(()=>{ try{ a.parentNode&&a.parentNode.removeChild(a); }catch(e){} },1500);
+  setTimeout(()=>{ try{ URL.revokeObjectURL(url); }catch(e){} },60000);
+}
+function buildFullReportHTML(){
+  const inner=$("reportBody").innerHTML;
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>稳定性研究报告</title></head><body>${inner}</body></html>`;
+}
+function downloadReportHTML(){
+  const full=buildFullReportHTML();
+  const name=`稳定性研究报告_${PLANS.filter(p=>GEN_IDS.has(p.id)).length}个方案_${new Date().toISOString().slice(0,10)}.html`;
+  triggerDownload(new Blob([full],{type:"text/html;charset=utf-8"}),name);
+  const nt=$("reportNotice");
+  if(nt){
+    nt.style.display="block";
+    nt.innerHTML=`✓ 已下载报告文件：<b>${esc(name)}</b><br>`
+      +`· 文件保存在浏览器默认下载文件夹（Windows 通常为 <b>C:\\Users\\你的用户名\\Downloads</b>）；`
+      +`按 <b>Ctrl + J</b> 打开浏览器「下载」列表即可看到并点击打开。<br>`
+      +`· 若下载列表为空，说明浏览器拦截了自动下载：请用左侧「打印 / 另存 PDF」保存为 PDF，`
+      +`或用系统浏览器（Chrome / Edge）双击打开本工具文件后再次下载。`;
+  } else {
+    alert("已下载报告文件："+name+"\n请用 Ctrl+J 打开浏览器的下载列表查看。");
+  }
+}
+
+/* ---------- 初始化 ---------- */
+const DEFAULT_METRICS=()=>[
+  {name:"含量",unit:"%",lo:"90",hi:"110",type:"含量"},
+  {name:"有关物质",unit:"%",lo:"",hi:"1.0",type:"有关物质"},
+  {name:"水分",unit:"%",lo:"",hi:"",type:"水分"},
+  {name:"外观",unit:"",lo:"",hi:"",type:"其他"}
+];
+function init(){
+  const batches=["","",""], diss=["5","10","15","30","45","60"];   // 批号初始留空，由使用者填写
+  const defaultCurve=()=>({});   // 溶出曲线默认不选介质/取样点，由使用者自行勾选
+  // 常用并行方案：影响因素的 3 个条件（高温两水平 + 高湿 + 光照）+ 加速 + 中间条件 + 长期；
+  // 其中高温（60/40℃）按"同一因素多水平"预置，展示平行设计；
+  // 30℃/65%RH 归为中间条件（intermediate），非加速水平。
+  // 条件为 ICH Q1 示例预设，须按品种核实；数据留空不编造。
+  const mk=(name,type,ov)=>{
+    const p=PRESETS[type];
+    const o=ov||{};
+    return newPlan(name,type,
+      o.temp!==undefined?o.temp:p.temp,
+      o.rh!==undefined?o.rh:p.rh,
+      o.cond!==undefined?o.cond:p.cond,
+      [],batches.slice(),[],defaultCurve());   // 时间/指标默认均不勾选，由使用者自行勾
+  };
+  PLANS=[
+    // 影响因素·高温：两个水平并行
+    mk("高温·60℃","inf_heat",{temp:"60",rh:"",cond:"60℃ 干热（高应激水平，通常 10 天）"}),
+    mk("高温·40℃","inf_heat",{temp:"40",rh:"",cond:"40℃ 干热（较低应激水平，通常 10 天）"}),
+    // 其余影响因素条件各一水平
+    mk("高湿·25℃/90%RH","inf_humid"),
+    mk("光照·4500lx","inf_light"),
+    // 加速：标准条件
+    mk("加速·40℃/75%RH","accelerated",{temp:"40",rh:"75",cond:"40℃/75%RH（标准加速条件）"}),
+    // 中间条件：长期选 25℃/60%RH 且加速显著变化时启用
+    mk("中间条件·30℃/65%RH","intermediate",{temp:"30",rh:"65",cond:"30℃/65%RH（ICH 中间条件：加速出现显著变化时启用，建议 12 个月研究）"}),
+    // 长期
+    mk("长期·25℃/60%RH","longterm")
+  ];
+  CUR=4; ST=PLANS[CUR];   // ST 指向默认方案仅供③及图表渲染；②展示区保持空白待生成
+  FORM_EMPTY=true;
+  $("conclusionText").value="";
+  renderPlanView();       // ②初始为空，显示"尚未生成考察方案"提示
+  renderPlanList(); renderBatches(); renderMetrics();
+  renderCrossPlans(); renderMeta(); renderDissPick(); drawMetricChart(); drawDissChart(); renderDissTable(); renderEval(); renderDissSetupView();
+  if(DATA_GENERATED) renderDataTable();
+}
+init();
+applyFreeLocks();
+</script>
+</body>
+</html>
